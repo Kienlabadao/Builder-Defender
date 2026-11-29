@@ -20,7 +20,7 @@ public class SelectionManager : MonoBehaviour {
     }
 
     private void Start() {
-        GameInputManager.Instance.OnInteractAction += GameInput_OnInteractAction;
+        GameInputManager.Instance.OnInteractAction += GameInputManager_OnInteractAction;
         BuildingManager.Instance.OnBuildModeActive += BuildingManager_OnBuildModeActive;
     }
 
@@ -38,7 +38,7 @@ public class SelectionManager : MonoBehaviour {
     }
 
     private void OnDestroy() {
-        GameInputManager.Instance.OnInteractAction -= GameInput_OnInteractAction;
+        GameInputManager.Instance.OnInteractAction -= GameInputManager_OnInteractAction;
         BuildingManager.Instance.OnBuildModeActive -= BuildingManager_OnBuildModeActive;
     }
 
@@ -47,7 +47,7 @@ public class SelectionManager : MonoBehaviour {
         HandleSelection();
     }
 
-    private void GameInput_OnInteractAction(object sender, EventArgs e) {
+    private void GameInputManager_OnInteractAction(object sender, EventArgs e) {
         isInteractInputRecieved = true;
     }
 

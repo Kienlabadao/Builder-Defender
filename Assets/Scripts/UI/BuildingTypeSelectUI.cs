@@ -3,36 +3,43 @@ using UnityEngine;
 
 public class BuildingTypeSelectUI : MonoBehaviour {
     [SerializeField] private BuildingListSO buildingListSO;
-    [SerializeField] private Transform buttonTemplate;
+    [SerializeField] private BuildingTypeSelectButtonSingleUI buttonTemplate;
 
-    private Transform arrowButton;
-    private Dictionary<BuildingSO, Transform> buildingTypeTransformDictionary;
+    private BuildingTypeSelectButtonSingleUI arrowButton;
+    private Dictionary<BuildingSO, BuildingTypeSelectButtonSingleUI> buildingTypeButtonDictionary;
 
     private void Awake() {
-        buildingTypeTransformDictionary = new Dictionary<BuildingSO, Transform>();
+        buildingTypeButtonDictionary = new Dictionary<BuildingSO, BuildingTypeSelectButtonSingleUI>();
 
         arrowButton = InstantiateButtonTransform(null);
 
         foreach (BuildingSO buildingSO in buildingListSO.buildingSOArray) {
             if (buildingSO.canBePlaced) {
-                Transform buttonTransform = InstantiateButtonTransform(buildingSO);
-
-                buildingTypeTransformDictionary[buildingSO] = buttonTransform;
+                buildingTypeButtonDictionary[buildingSO] = InstantiateButtonTransform(buildingSO);
             }
         }
     }
 
     private void Start() {
+        BuildingManager.Instance.OnDisableBuildMode += BuildingManager_OnDisableBuildMode;
+
         UpdateActiveBuildingTypeButton(BuildingManager.Instance.GetActiveBuildingSO());
 
         buttonTemplate.gameObject.SetActive(false);
     }
 
-    private Transform InstantiateButtonTransform(BuildingSO buildingSO) {
-        Transform buttonTransform = Instantiate(buttonTemplate, transform);
-        BuildingTypeSelectButtonSingleUI buildingTypeSelectSingleUI = buttonTransform.GetComponent<BuildingTypeSelectButtonSingleUI>();
+    private void OnDisable() {
+        BuildingManager.Instance.OnDisableBuildMode -= BuildingManager_OnDisableBuildMode;
+    }
 
-        buttonTransform.gameObject.SetActive(true);
+    private void BuildingManager_OnDisableBuildMode(object sender, System.EventArgs e) {
+        UpdateActiveBuildingTypeButton(null);
+    }
+
+    private BuildingTypeSelectButtonSingleUI InstantiateButtonTransform(BuildingSO buildingSO) {
+        BuildingTypeSelectButtonSingleUI buildingTypeSelectSingleUI = Instantiate(buttonTemplate, transform);
+
+        buildingTypeSelectSingleUI.gameObject.SetActive(true);
 
         buildingTypeSelectSingleUI.SetButtonOnClickAction(() => {
             BuildingManager.Instance.SetActiveBuildingSO(buildingSO);
@@ -52,14 +59,12 @@ public class BuildingTypeSelectUI : MonoBehaviour {
             buildingTypeSelectSingleUI.SetArrowButton();
         }
 
-        return buttonTransform;
+        return buildingTypeSelectSingleUI;
     }
 
     private void UpdateActiveBuildingTypeButton(BuildingSO activeBuildingSO) {
-        foreach (BuildingSO buildingSO in buildingTypeTransformDictionary.Keys) {
-            Transform buttonTransform = buildingTypeTransformDictionary[buildingSO];
-
-            buttonTransform.GetComponent<BuildingTypeSelectButtonSingleUI>().SetSelected(buildingSO == activeBuildingSO);
+        foreach (BuildingSO buildingSO in buildingTypeButtonDictionary.Keys) {
+            buildingTypeButtonDictionary[buildingSO].SetSelected(buildingSO == activeBuildingSO);
         }
 
         arrowButton.GetComponent<BuildingTypeSelectButtonSingleUI>().SetSelected(activeBuildingSO == null);

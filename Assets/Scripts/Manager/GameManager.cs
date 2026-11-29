@@ -10,9 +10,13 @@ public class GameManager : MonoBehaviour {
     }
 
     public event EventHandler OnStateChanged;
+    public event EventHandler OnGamePaused;
+    public event EventHandler OnGameUnpaused;
 
     [SerializeField] private SpawnDatabaseSO spawnDatabaseSO;
+
     private State state = State.GamePlaying;
+    private bool isGamePaused = false;
 
     private void Awake() {
         if (Instance != null && Instance != this) {
@@ -21,14 +25,28 @@ public class GameManager : MonoBehaviour {
         Instance = this;
 
         SpawnDatabase.Initialize(spawnDatabaseSO);
+
+        Time.timeScale = 1f;
     }
 
     private void Start() {
         BuildingManager.Instance.OnHQBuildingDestroyed += BuildingManager_OnHQBuildingDestroyed;
+        GameInputManager.Instance.OnMenuAction += GameInputManager_OnMenuAction;
     }
 
     private void OnDestroy() {
-        BuildingManager.Instance.OnHQBuildingDestroyed += BuildingManager_OnHQBuildingDestroyed;
+        BuildingManager.Instance.OnHQBuildingDestroyed -= BuildingManager_OnHQBuildingDestroyed;
+        GameInputManager.Instance.OnMenuAction -= GameInputManager_OnMenuAction;
+    }
+
+    private void GameInputManager_OnMenuAction(object sender, EventArgs e) {
+        if (!IsGameOver()) {
+            if (BuildingManager.Instance.IsBuildModeActive()) {
+                BuildingManager.Instance.DisableBuildMode();
+            } else {
+                TogglePauseGame();
+            }
+        }
     }
 
     private void BuildingManager_OnHQBuildingDestroyed(object sender, System.EventArgs e) {
@@ -41,11 +59,26 @@ public class GameManager : MonoBehaviour {
         switch (state) {
             case State.GameOver:
                 SoundManager.Instance.PlaySound(SoundManager.Sound.GameOver);
+                Time.timeScale = 0f;
 
                 break;
         }
 
         OnStateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void TogglePauseGame() {
+        isGamePaused = !isGamePaused;
+
+        if (isGamePaused) {
+            Time.timeScale = 0f;
+
+            OnGamePaused?.Invoke(this, EventArgs.Empty);
+        } else {
+            Time.timeScale = 1f;
+
+            OnGameUnpaused?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     public bool IsGamePlaying() {
@@ -54,5 +87,9 @@ public class GameManager : MonoBehaviour {
 
     public bool IsGameOver() {
         return state == State.GameOver;
+    }
+
+    public bool IsGamePaused() {
+        return isGamePaused;
     }
 }

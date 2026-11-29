@@ -5,6 +5,7 @@ public class GameInputManager : MonoBehaviour {
     public static GameInputManager Instance { get; private set; }
 
     public event EventHandler OnInteractAction;
+    public event EventHandler OnMenuAction;
 
     private InputActions inputActions;
 
@@ -18,13 +19,19 @@ public class GameInputManager : MonoBehaviour {
         inputActions.Enable();
 
         inputActions.Player.Interact.performed += Interact_performed;
+        inputActions.Player.Menu.performed += Menu_performed;
     }
 
     private void OnDestroy() {
         inputActions.Player.Interact.performed -= Interact_performed;
+        inputActions.Player.Menu.performed -= Menu_performed;
 
         inputActions.Dispose();
         inputActions.Disable();
+    }
+
+    private void Menu_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj) {
+        OnMenuAction?.Invoke(this, EventArgs.Empty);
     }
 
     private void Interact_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj) {

@@ -18,22 +18,23 @@ public class CameraMinimapIcon : MonoBehaviour {
 
     private void OnDestroy() {
         cameraHandler.OnInitializeCompleted -= CameraHandler_OnInitializeCompleted;
+        cameraHandler.OnZoom -= CameraHandler_OnZoom;
     }
 
     private void CameraHandler_OnZoom(object sender, CameraHandler.OnZoomEventArgs e) {
-        SetTransformScale(e.orthographicSize);
+        SetTransformScale();
     }
 
     private void CameraHandler_OnInitializeCompleted(object sender, EventArgs e) {
-        SetTransformScale(cameraHandler.GetCameraOrthographicSize());
+        SetTransformScale();
     }
 
-    private void SetTransformScale(float orthographicSize) {
+    private void SetTransformScale() {
         float spriteOriginalWidth = minimapIconSprite.bounds.size.x;
         float spriteOriginalHeight = minimapIconSprite.bounds.size.y;
 
-        float cameraViewHeight = orthographicSize * 2;
-        float cameraViewWidth = cameraViewHeight * cameraHandler.GetCameraAspectRatio();
+        float cameraViewHeight = cameraHandler.GetCameraHeight();
+        float cameraViewWidth = cameraHandler.GetCameraWidth();
         float scaleX = cameraViewWidth / spriteOriginalWidth;
         float scaleY = cameraViewHeight / spriteOriginalHeight;
 

@@ -66,6 +66,10 @@ public class HealthSystem : MonoBehaviour {
         return healthAmount == healthAmountMax;
     }
 
+    public float GetHealthAmountMax() {
+        return healthAmountMax;
+    }
+
     public float GetHealthAmount() {
         return healthAmount;
     }

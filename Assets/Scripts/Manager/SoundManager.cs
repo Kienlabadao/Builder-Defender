@@ -79,8 +79,7 @@ public class SoundManager : MonoBehaviour {
     }
 
     public void ChangeVolume(int newVolume) {
-        // 10 mod 10 = 0 so add 1 to get volume as max
-        volume = newVolume % (MAX_VOLUME + 1);
+        volume = Mathf.Clamp(newVolume, 0, MAX_VOLUME);
 
         PlayerPrefs.SetInt(PLAYER_PREFS_SOUND_EFFECTS_VOLUME, volume);
         PlayerPrefs.Save();

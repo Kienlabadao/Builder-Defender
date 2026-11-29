@@ -6,36 +6,68 @@ public class MusicManager : MonoBehaviour {
     public static MusicManager Instance { get; private set; }
     private static int volume = 5;
     private static float musicTime;
+    private static int currentTrack;
 
     private const string PLAYER_PREFS_MUSIC_VOLUME = "MusicVolume";
     private const int MAX_VOLUME = 10;
 
     public event EventHandler OnVolumeChanged;
 
+    [SerializeField] private MusicRefsSO musicRefsSO;
     [SerializeField] private int defaultVolume = 5;
 
-    private AudioSource musicAudioSource;
+    private AudioSource audioSource;
+    private bool wasPlaying = false;
 
     private void Awake() {
         Instance = this;
 
-        musicAudioSource = GetComponent<AudioSource>();
+        audioSource = GetComponent<AudioSource>();
 
         volume = PlayerPrefs.GetInt(PLAYER_PREFS_MUSIC_VOLUME, defaultVolume);
-        musicAudioSource.time = musicTime;
     }
 
     private void Start() {
-        musicAudioSource.volume = GetVolumeNormalized();
+        AudioClip[] musicAudioClipArray = musicRefsSO.game.musicAudioClipArray;
+
+        audioSource.volume = GetVolumeNormalized();
+        audioSource.clip = musicAudioClipArray[Mathf.Clamp(currentTrack, 0, musicAudioClipArray.Length - 1)];
+
+        // Subtract 0.01s because seeking to the exact clip length throws a Unity error.
+        float maxSeekTime = Mathf.Max(0f, audioSource.clip.length - 0.01f);
+
+        musicTime = Mathf.Clamp(musicTime, 0f, maxSeekTime);
+        audioSource.time = musicTime;
+
+        audioSource.Play();
     }
 
     private void Update() {
-        musicTime = musicAudioSource.time;
+        musicTime = audioSource.time;
+
+        if (wasPlaying && !audioSource.isPlaying) {
+            wasPlaying = false;
+            OnMusicEnded();
+        }
+
+        // Update state if music just started
+        if (audioSource.isPlaying) {
+            wasPlaying = true;
+        }
+    }
+
+    private void OnMusicEnded() {
+        AudioClip[] musicAudioClipArray = musicRefsSO.game.musicAudioClipArray;
+        currentTrack = (currentTrack + 1) % musicAudioClipArray.Length;
+
+        audioSource.clip = musicAudioClipArray[currentTrack];
+        audioSource.Play();
     }
 
     public void ChangeVolume(int newVolume) {
-        // 10 mod 10 = 0 so add 1 to get volume as max
-        volume = newVolume % (MAX_VOLUME + 1);
+        volume = Mathf.Clamp(newVolume, 0, MAX_VOLUME);
+
+        audioSource.volume = GetVolumeNormalized();
 
         PlayerPrefs.SetInt(PLAYER_PREFS_MUSIC_VOLUME, volume);
         PlayerPrefs.Save();

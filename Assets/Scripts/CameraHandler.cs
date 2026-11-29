@@ -15,6 +15,7 @@ public class CameraHandler : MonoBehaviour {
         public float orthographicSize;
     }
 
+    [SerializeField] private Collider2D cameraBound;
     [SerializeField] private float moveSpeed = 30f;
     [SerializeField] private float minOrthographicSize = 15f;
     [SerializeField] private float maxOrthographicSize = 40f;
@@ -37,6 +38,7 @@ public class CameraHandler : MonoBehaviour {
         orthographicSize = cinemachineCamera.Lens.OrthographicSize;
         targetOrthographicSize = orthographicSize;
 
+
         OnInitializeCompleted?.Invoke(this, EventArgs.Empty);
     }
 
@@ -48,8 +50,18 @@ public class CameraHandler : MonoBehaviour {
     private void HandleMovement() {
         Vector2 inputVector = GameInputManager.Instance.GetMovementVectorNormalized();
         Vector3 moveDir = new(inputVector.x, inputVector.y, 0f);
+        Vector3 movePos = transform.position + (moveSpeed * Time.deltaTime * moveDir);
 
-        transform.position += moveSpeed * Time.deltaTime * moveDir;
+        if (cameraBound != null) {
+            Bounds bounds = cameraBound.bounds;
+            float cameraHalfHeight = GetCameraHeight() / 2;
+            float cameraHalfWidth = GetCameraWidth() / 2;
+
+            movePos.x = Mathf.Clamp(movePos.x, bounds.min.x + cameraHalfWidth, bounds.max.x - cameraHalfWidth);
+            movePos.y = Mathf.Clamp(movePos.y, bounds.min.y + cameraHalfHeight, bounds.max.y - cameraHalfHeight);
+        }
+
+        transform.position = movePos;
     }
 
     private void HandleZoom() {
@@ -90,5 +102,13 @@ public class CameraHandler : MonoBehaviour {
 
     public float GetCameraOrthographicSize() {
         return cinemachineCamera.Lens.OrthographicSize;
+    }
+
+    public float GetCameraHeight() {
+        return GetCameraOrthographicSize() * 2;
+    }
+
+    public float GetCameraWidth() {
+        return GetCameraHeight() * GetCameraAspectRatio();
     }
 }

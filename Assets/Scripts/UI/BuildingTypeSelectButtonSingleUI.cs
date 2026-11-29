@@ -27,8 +27,8 @@ public class BuildingTypeSelectButtonSingleUI : MonoBehaviour {
     }
 
     private void OnDestroy() {
-        mouseEnterExitEvents.OnMouseEnter += MouseEnterExitEvents_OnMouseEnter;
-        mouseEnterExitEvents.OnMouseExit += MouseEnterExitEvents_OnMouseExit;
+        mouseEnterExitEvents.OnMouseEnter -= MouseEnterExitEvents_OnMouseEnter;
+        mouseEnterExitEvents.OnMouseExit -= MouseEnterExitEvents_OnMouseExit;
     }
 
     private void MouseEnterExitEvents_OnMouseExit(object sender, EventArgs e) {
