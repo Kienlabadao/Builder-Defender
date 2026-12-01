@@ -112,4 +112,8 @@ public class EnemyWaveUI : MonoBehaviour, IRequiresTargetSystem {
     public float GetTargetScanInterval() {
         return 0f;
     }
+
+    public void Hide() {
+        gameObject.SetActive(false);
+    }
 }

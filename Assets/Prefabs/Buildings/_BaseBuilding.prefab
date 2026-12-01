@@ -986,8 +986,8 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2951107221191200963}
   - {fileID: 1826009121804584365}
+  - {fileID: 2951107221191200963}
   m_Father: {fileID: 7866275409232125555}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1008,6 +1008,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuildingUI
   building: {fileID: 4615039739017791309}
+  resourceGeneratorUI: {fileID: 0}
   buildingDemolishButton: {fileID: 7940670788673963851}
   buildingRepairButton: {fileID: 8764523993589584392}
 --- !u!223 &4886886378315104531
@@ -1123,6 +1124,9 @@ MonoBehaviour:
   spriteRendererArray: []
   defaultMaterial: {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
   highlightMaterial: {fileID: 2100000, guid: 2fba713ac73d9c94aa949b0c55034630, type: 2}
+  buildingDestroyedShakeIntensity: 7
+  buildingDestroyedShakeDuration: 1
+  buildingDestroyedChromaticAberrationEffectIntensity: 1
 --- !u!1001 &581408309475889119
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1141,19 +1145,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2370551085933027100, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2370551085933027100, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2370551085933027100, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2370551085933027100, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2370551085933027100, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1197,7 +1201,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2370551085933027100, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 3
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2370551085933027100, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1215,9 +1219,81 @@ PrefabInstance:
       propertyPath: healthSystem
       value: 
       objectReference: {fileID: 2683630711972089269}
+    - target: {fileID: 4705653624360712346, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4705653624360712346, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4705653624360712346, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4705653624360712346, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4705653624360712346, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4705653624360712346, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6667526416468569116, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6667526416468569116, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6667526416468569116, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6667526416468569116, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6667526416468569116, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6667526416468569116, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7710288799219054568, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
       propertyPath: m_Name
       value: HealthBarUI
+      objectReference: {fileID: 0}
+    - target: {fileID: 8036411502206557079, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8036411502206557079, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8036411502206557079, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8036411502206557079, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8036411502206557079, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8036411502206557079, guid: e62e5188021995a4d94fbd0cf5e32c6b, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

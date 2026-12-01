@@ -11,10 +11,15 @@ public class Enemy : MonoBehaviour, IHasHealth, IDamageable, ITargetable, IRequi
 
     public event EventHandler OnInitializeCompleted;
     public event EventHandler OnDamaged;
+    public event EventHandler OnAttack;
+    public event EventHandler OnDied;
 
     [SerializeField] private EnemySO enemySO;
 
     private int spawnId;
+    private float healthMultiplier = 1f;
+    private float speedMultiplier = 1f;
+    private float damageMultiplier = 1f;
     private HealthSystem healthSystem;
     private TargetingSystem targetingSystem;
     private Rigidbody2D rigidbody2D;
@@ -28,6 +33,7 @@ public class Enemy : MonoBehaviour, IHasHealth, IDamageable, ITargetable, IRequi
         targetingSystem = GetComponent<TargetingSystem>();
 
         healthSystem.OnDied += HealthSystem_OnDied;
+        healthSystem.OnDamaged += HealthSystem_OnDamaged;
     }
 
     private void Start() {
@@ -53,27 +59,34 @@ public class Enemy : MonoBehaviour, IHasHealth, IDamageable, ITargetable, IRequi
 
     private void OnDestroy() {
         healthSystem.OnDied -= HealthSystem_OnDied;
+        healthSystem.OnDamaged -= HealthSystem_OnDamaged;
     }
 
     private void OnCollisionEnter2D(Collision2D collision2D) {
         if (collision2D.gameObject.TryGetComponent(out Building building)) {
-            building.Damage(enemySO.damage);
+            OnAttack?.Invoke(this, EventArgs.Empty);
 
-            Die();
+            building.Damage(GetDamageAmount());
+
+            DestroySelf();
         }
     }
 
     private void HealthSystem_OnDied(object sender, EventArgs e) {
-        SoundManager.Instance.PlaySound(SoundManager.Sound.EnemyDie);
+        OnDied?.Invoke(this, EventArgs.Empty);
 
-        Die();
+        DestroySelf();
+    }
+
+    private void HealthSystem_OnDamaged(object sender, EventArgs e) {
+        OnDamaged?.Invoke(this, EventArgs.Empty);
     }
 
     private void HandleMovement() {
         if (targetTransform != null) {
             Vector3 moveDir = (targetTransform.position - transform.position).normalized;
 
-            rigidbody2D.linearVelocity = enemySO.moveSpeed * moveDir;
+            rigidbody2D.linearVelocity = GetMoveSpeed() * moveDir;
         } else {
             rigidbody2D.linearVelocity = Vector2.zero;
         }
@@ -95,7 +108,7 @@ public class Enemy : MonoBehaviour, IHasHealth, IDamageable, ITargetable, IRequi
         }
     }
 
-    private void Die() {
+    private void DestroySelf() {
         Action action = onDieAction;
 
         onDieAction = null;
@@ -104,11 +117,21 @@ public class Enemy : MonoBehaviour, IHasHealth, IDamageable, ITargetable, IRequi
         action?.Invoke();
     }
 
-    public void Initialize(Vector3 position, Action onDieAction) {
+    public void Initialize(
+        Vector3 position,
+        Action onDieAction,
+        float healthMultiplier = 1f,
+        float damageMultiplier = 1f,
+        float speedMultiplier = 1f
+    ) {
         transform.position = position;
         this.onDieAction = onDieAction;
+        this.healthMultiplier = healthMultiplier;
+        this.damageMultiplier = damageMultiplier;
+        this.speedMultiplier = speedMultiplier;
         spawnId = ++nextSpawnId;
 
+        healthSystem.SetHealthAmountMax();
         healthSystem.ResetHealthSystem();
         targetingSystem.ResetTargetingSystem();
 
@@ -117,7 +140,7 @@ public class Enemy : MonoBehaviour, IHasHealth, IDamageable, ITargetable, IRequi
     }
 
     public float GetHealthAmountMax() {
-        return enemySO.healthAmountMax;
+        return enemySO.healthAmountMax * healthMultiplier;
     }
 
     public float GetHealthAmount() {
@@ -132,12 +155,16 @@ public class Enemy : MonoBehaviour, IHasHealth, IDamageable, ITargetable, IRequi
         return healthSystem.IsFullHealth();
     }
 
+    public float GetDamageAmount() {
+        return enemySO.damage * damageMultiplier;
+    }
+
+    public float GetMoveSpeed() {
+        return enemySO.moveSpeed * speedMultiplier;
+    }
+
     public void Damage(float damageAmount) {
         healthSystem.Damage(damageAmount);
-
-        SoundManager.Instance.PlaySound(SoundManager.Sound.EnemyHit);
-
-        OnDamaged?.Invoke(this, EventArgs.Empty);
     }
 
     public Vector3 GetTargetPosition() {

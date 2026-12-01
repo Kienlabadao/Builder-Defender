@@ -39,6 +39,24 @@ public static class UtilsClass {
         return degrees;
     }
 
+    public static float GetGridLayoutGroupPreferredAxisLength(
+        int childCount,
+        float maxAxisLength,
+        float cellAxisLength,
+        float spacingAxisLength,
+        int axisPadding
+    ) {
+        int preferredCount = Mathf.FloorToInt(
+            (maxAxisLength + spacingAxisLength - axisPadding) / (cellAxisLength + spacingAxisLength)
+        );
+        preferredCount = Mathf.Min(childCount, preferredCount);
+
+        float preferredAxisLength =
+            axisPadding + preferredCount * (cellAxisLength + spacingAxisLength) - spacingAxisLength;
+
+        return preferredAxisLength;
+    }
+
     public static Vector2 GetGridLayoutGroupContentSize(GridLayoutGroup gridLayoutGroup) {
         int childCount = GetGridLayoutGroupActiveChildCount(gridLayoutGroup);
         if (childCount <= 0) {

@@ -27,4 +27,12 @@ public class BuildModeInfoPlacementRuleSingleUI : MonoBehaviour {
         iconImage.sprite = invalidIconSprite;
         ruleText.color = invalidColor;
     }
+
+    public void Show() {
+        gameObject.SetActive(true);
+    }
+
+    public void Hide() {
+        gameObject.SetActive(false);
+    }
 }

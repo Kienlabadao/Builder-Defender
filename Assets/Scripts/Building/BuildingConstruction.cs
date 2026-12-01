@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(BoxCollider2D))]
@@ -6,18 +7,38 @@ public class BuildingConstruction : MonoBehaviour {
     private BuildingSO buildingSO;
     private float constructionTimerMax;
     private float constructionTimer;
+    private Action<Building> onSpawnedBuildingAction;
+    private Action<Building> onDestroyedBuildingAction;
 
     private void Awake() {
         boxCollider2D = GetComponent<BoxCollider2D>();
+    }
+
+    private void Start() {
+        ParticleSpawnManager.Instance.SpawnParticle(
+            ParticleSpawnManager.Particle.BuildingPlaced,
+            transform.position
+        );
     }
 
     private void Update() {
         constructionTimer -= Time.deltaTime;
 
         if (constructionTimer <= 0f) {
-            Instantiate(buildingSO.prefab, transform.position, Quaternion.identity, transform.parent);
+            Building building = Building.SpawnBuilding(
+                buildingSO,
+                transform.position,
+                onDestroyedBuildingAction,
+                transform.parent
+            );
+
+            onSpawnedBuildingAction?.Invoke(building);
 
             SoundManager.Instance.PlaySound(SoundManager.Sound.BuildingPlaced);
+            ParticleSpawnManager.Instance.SpawnParticle(
+                ParticleSpawnManager.Particle.BuildingPlaced,
+                transform.position
+            );
 
             Destroy(gameObject);
         }
@@ -46,6 +67,8 @@ public class BuildingConstruction : MonoBehaviour {
     public static BuildingConstruction SpawnBuildingConstruction(
         Vector3 position,
         BuildingSO buildingSO,
+        Action<Building> onSpawnedBuildingAction,
+        Action<Building> onDestroyedBuildingAction,
         Transform parent = null
     ) {
         BuildingConstruction buildingConstruction = Instantiate(
@@ -56,6 +79,8 @@ public class BuildingConstruction : MonoBehaviour {
         );
 
         buildingConstruction.SetBuildingSO(buildingSO);
+        buildingConstruction.onSpawnedBuildingAction = onSpawnedBuildingAction;
+        buildingConstruction.onDestroyedBuildingAction = onDestroyedBuildingAction;
 
         return buildingConstruction;
     }

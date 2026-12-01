@@ -80,7 +80,11 @@ public class BuildingRepairButtonUI : MonoBehaviour {
             } else {
                 isButtonClickedRecently = true;
 
-                TooltipUI.Instance.Show("Cannot afford repair cost!", ResourceManager.Instance.GetRepairResourceCost(buildingMissingHealth), true);
+                TooltipUI.Instance.ShowResourceCostToolTip(
+                    "Cannot afford repair cost!",
+                    ResourceManager.Instance.GetRepairResourceCost(buildingMissingHealth),
+                    true
+                );
             }
         });
     }
@@ -98,7 +102,10 @@ public class BuildingRepairButtonUI : MonoBehaviour {
     private void UpdateBuildingCostTooltip() {
         float buildingMissingHealth = building.GetMissingHealthAmount();
 
-        TooltipUI.Instance.Show("Repair Cost:", ResourceManager.Instance.GetRepairResourceCost(buildingMissingHealth));
+        TooltipUI.Instance.ShowResourceCostToolTip(
+            "Repair Cost:",
+            ResourceManager.Instance.GetRepairResourceCost(buildingMissingHealth)
+        );
     }
 
     private void SetButtonVisual() {
@@ -129,7 +136,9 @@ public class BuildingRepairButtonUI : MonoBehaviour {
     }
 
     public void Hide() {
-        HandleMouseExit();
+        if (isMouseOnButton) {
+            HandleMouseExit();
+        }
 
         gameObject.SetActive(false);
     }

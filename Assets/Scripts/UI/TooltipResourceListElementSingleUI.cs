@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class TooltipResourceCostSingleUI : MonoBehaviour {
+public class TooltipResourceListElementSingleUI : MonoBehaviour {
     [SerializeField] private Image iconImage;
     [SerializeField] private TextMeshProUGUI amountText;
 

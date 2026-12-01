@@ -105,8 +105,9 @@ public class BuildingGhost : MonoBehaviour {
 
     private void Show(BuildingSO buildingSO) {
         isBuildMode = true;
-        nearbyResourceNodeAmount = 0;
-        previousNearbyResourceNodeList = new List<ResourceNode>();
+
+        UnhighlightAllResourceNode();
+
         this.buildingSO = buildingSO;
         ghostSpriteRenderer.sprite = buildingSO.sprite;
 
@@ -128,11 +129,22 @@ public class BuildingGhost : MonoBehaviour {
     private void Hide() {
         isBuildMode = false;
 
+        UnhighlightAllResourceNode();
+
         generatorEfficiencyUI.Hide();
 
         OnBuildingGhostInactive?.Invoke(this, EventArgs.Empty);
 
         ghostSpriteRenderer.gameObject.SetActive(false);
+    }
+
+    private void UnhighlightAllResourceNode() {
+        foreach (ResourceNode resourceNode in previousNearbyResourceNodeList) {
+            resourceNode.GetComponentInChildren<ResourceNodeVisual>().Unhighlight();
+        }
+
+        nearbyResourceNodeAmount = 0;
+        previousNearbyResourceNodeList = new List<ResourceNode>();
     }
 
     public BuildingSO GetBuildingSO() {

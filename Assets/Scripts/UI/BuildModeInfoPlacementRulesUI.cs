@@ -3,24 +3,32 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class BuildModeInfoPlacementRulesUI : MonoBehaviour {
-    [SerializeField] private Transform placementRuleTemplate;
+    private class PlacementRuleInfo {
+        public BuildModeInfoPlacementRuleSingleUI placementRuleUI;
+        public bool enabled;
+    }
 
-    private Dictionary<BuildingManager.BuildingPlacementError, Transform> placementRuleTransformDictionary;
+    [SerializeField] private BuildModeInfoPlacementRuleSingleUI placementRuleTemplate;
+
+    private Dictionary<BuildingManager.BuildingPlacementError, PlacementRuleInfo> placementRuleTransformDictionary;
 
     private void Awake() {
-        placementRuleTransformDictionary = new Dictionary<BuildingManager.BuildingPlacementError, Transform>();
+        placementRuleTransformDictionary = new Dictionary<BuildingManager.BuildingPlacementError, PlacementRuleInfo>();
 
         foreach (
             BuildingManager.BuildingPlacementError buildingPlacementError
             in Enum.GetValues(typeof(BuildingManager.BuildingPlacementError))
         ) {
             if (TryGetPlacementRuleText(buildingPlacementError, out string ruleText)) {
-                Transform placementRuleTransform = Instantiate(placementRuleTemplate, transform);
-                placementRuleTransform.GetComponent<BuildModeInfoPlacementRuleSingleUI>().SetRuleText(ruleText);
+                BuildModeInfoPlacementRuleSingleUI placementRuleUI = Instantiate(placementRuleTemplate, transform);
 
-                placementRuleTransform.gameObject.SetActive(true);
+                placementRuleUI.SetRuleText(ruleText);
+                placementRuleUI.gameObject.SetActive(true);
 
-                placementRuleTransformDictionary[buildingPlacementError] = placementRuleTransform;
+                placementRuleTransformDictionary[buildingPlacementError] = new PlacementRuleInfo {
+                    placementRuleUI = placementRuleUI,
+                    enabled = true
+                };
             }
         }
     }
@@ -40,8 +48,8 @@ public class BuildModeInfoPlacementRulesUI : MonoBehaviour {
     }
 
     private void BuildingGhost_OnValidPlacementPosition(object sender, System.EventArgs e) {
-        foreach (Transform placementRuleTransform in placementRuleTransformDictionary.Values) {
-            placementRuleTransform.GetComponent<BuildModeInfoPlacementRuleSingleUI>().SetValidVisual();
+        foreach (PlacementRuleInfo placementRule in placementRuleTransformDictionary.Values) {
+            placementRule.placementRuleUI.SetValidVisual();
         }
     }
 
@@ -50,15 +58,13 @@ public class BuildModeInfoPlacementRulesUI : MonoBehaviour {
         BuildingGhost.OnInvalidPlacementPositionEventArgs e
     ) {
         foreach (
-            KeyValuePair<BuildingManager.BuildingPlacementError, Transform> placementRule
+            KeyValuePair<BuildingManager.BuildingPlacementError, PlacementRuleInfo> placementRule
             in placementRuleTransformDictionary
         ) {
-            BuildModeInfoPlacementRuleSingleUI placementRuleSingleUI = placementRule.Value.GetComponent<BuildModeInfoPlacementRuleSingleUI>();
-
             if (e.buildingPlacementErrorList.Contains(placementRule.Key)) {
-                placementRuleSingleUI.SetInvalidVisual();
+                placementRule.Value.placementRuleUI.SetInvalidVisual();
             } else {
-                placementRuleSingleUI.SetValidVisual();
+                placementRule.Value.placementRuleUI.SetValidVisual();
             }
         }
     }
@@ -73,17 +79,33 @@ public class BuildModeInfoPlacementRulesUI : MonoBehaviour {
             BuildingManager.BuildingPlacementError.AreaNotClear => "No overlapping objects",
             BuildingManager.BuildingPlacementError.TooCloseToSameBuilding => "Minimum distance from same-type buildings",
             BuildingManager.BuildingPlacementError.TooFarFromAnotherBuilding => "Maximum distance from another building",
+            BuildingManager.BuildingPlacementError.HarvesterMustNearResourceNode => "Must near a resource node",
             _ => throw new ArgumentOutOfRangeException(nameof(buildingPlacementError))
         };
 
         return ruleText != null;
     }
 
-    public void Show() {
+    public void Show(BuildingSO buildingSO) {
         gameObject.SetActive(true);
 
-        foreach (Transform placementRuleTransform in placementRuleTransformDictionary.Values) {
-            placementRuleTransform.GetComponent<BuildModeInfoPlacementRuleSingleUI>().SetInvalidVisual();
+        foreach (
+            KeyValuePair<BuildingManager.BuildingPlacementError, PlacementRuleInfo> placementRule
+            in placementRuleTransformDictionary
+        ) {
+            placementRule.Value.placementRuleUI.SetInvalidVisual();
+
+            if (!BuildingManager.Instance.IsEnforceHarvesterMustNearNodeRule() || !buildingSO.canGenerateResource) {
+                if (placementRule.Key == BuildingManager.BuildingPlacementError.HarvesterMustNearResourceNode) {
+                    placementRule.Value.placementRuleUI.Hide();
+                    placementRule.Value.enabled = false;
+
+                    continue;
+                }
+            }
+
+            placementRule.Value.placementRuleUI.Show();
+            placementRule.Value.enabled = false;
         }
     }
 

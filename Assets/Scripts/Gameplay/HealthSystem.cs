@@ -53,9 +53,11 @@ public class HealthSystem : MonoBehaviour {
     }
 
     public void HealFull() {
-        healthAmount = healthAmountMax;
+        Heal(healthAmountMax);
+    }
 
-        OnHealed?.Invoke(this, EventArgs.Empty);
+    public void InstaKill() {
+        Damage(healthAmountMax);
     }
 
     public bool IsDead() {
@@ -68,6 +70,10 @@ public class HealthSystem : MonoBehaviour {
 
     public float GetHealthAmountMax() {
         return healthAmountMax;
+    }
+
+    public void SetHealthAmountMax() {
+        healthAmountMax = hasHealth.GetHealthAmountMax();
     }
 
     public float GetHealthAmount() {

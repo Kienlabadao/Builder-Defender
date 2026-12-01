@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Tower
   m_EditorClassIdentifier: Assembly-CSharp::BuildingSO
   buildingName: Tower
-  prefab: {fileID: 3930173642532214381, guid: 51a3c3628783e684388894b4e44b6743, type: 3}
+  prefab: {fileID: 1993896049145548627, guid: 51a3c3628783e684388894b4e44b6743, type: 3}
   sprite: {fileID: 21300000, guid: 3a549cd61f4d79e4b996c9978dac641f, type: 3}
+  isHQBuilding: 0
   constructionResourceCostArray:
   - resourceSO: {fileID: 11400000, guid: dbd428ed04b70af44a3761bf4b277e2c, type: 2}
     amount: 40
@@ -23,7 +24,8 @@ MonoBehaviour:
   minConstructionRadius: 7
   constructionTimerMax: 5
   canBePlaced: 1
-  healthAmountMax: 70
+  canBeDemolished: 1
+  healthAmountMax: 100
   canGenerateResource: 0
   resourceGeneratorData:
     generateResourceTimerMax: 0
@@ -32,8 +34,8 @@ MonoBehaviour:
     maxResourceAmount: 0
   canDefend: 1
   defenseBuildingData:
-    attackSpeed: 0.3
+    attackSpeed: 0.2
     lookForTargetTimerMax: 0.2
-    range: 20
-    baseDamage: 10
+    range: 30
+    baseDamage: 20
     projectileSO: {fileID: 11400000, guid: c6a29fe4e09990f4994131ba659db3f3, type: 2}

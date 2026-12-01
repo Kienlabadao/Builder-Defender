@@ -15,5 +15,5 @@ MonoBehaviour:
   musicAudioClipArray:
   - {fileID: 8300000, guid: 01f48fb3d737a45408734f6c5d45ea9d, type: 3}
   - {fileID: 8300000, guid: 9bc620df3f4dcf94583455cea5c89a22, type: 3}
-  loop: 1
+  loopTrack: 1
   shuffle: 0

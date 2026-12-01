@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -38,14 +39,23 @@ public class EnemySpawnManager : MonoBehaviour {
         }
     }
 
-    public Enemy SpawnEnemy(EnemySO enemySO, Vector3 position) {
+    public Enemy SpawnEnemy(
+        EnemySO enemySO,
+        Vector3 position,
+        Action<Enemy> onEnemyDieAction,
+        float healthMultiplier = 1f,
+        float damageMultiplier = 1f,
+        float speedMultiplier = 1f
+    ) {
         EnemyPoolData enemyPoolData = enemyPoolDataDictionary[enemySO];
         PrefabPool<Enemy> enemyPool = enemyPoolData.enemyPool;
 
         Enemy enemy = enemyPool.Get();
         enemy.Initialize(position, () => {
             enemyPool.Release(enemy);
-        });
+
+            onEnemyDieAction?.Invoke(enemy);
+        }, healthMultiplier, damageMultiplier, speedMultiplier);
 
         return enemy;
     }

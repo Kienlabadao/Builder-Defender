@@ -50,7 +50,10 @@ public class BuildingTypeSelectUI : MonoBehaviour {
         if (buildingSO != null) {
             buildingTypeSelectSingleUI.SetBuildingSO(buildingSO);
             buildingTypeSelectSingleUI.SetOnMouseEnterAction(() => {
-                TooltipUI.Instance.Show(buildingSO.buildingName, buildingSO.constructionResourceCostArray);
+                TooltipUI.Instance.ShowBuildingTypeSelectToolTip(
+                    buildingSO.buildingName,
+                    buildingSO.constructionResourceCostArray
+                );
             });
             buildingTypeSelectSingleUI.SetOnMouseExitAction(() => {
                 TooltipUI.Instance.Hide();
@@ -68,5 +71,9 @@ public class BuildingTypeSelectUI : MonoBehaviour {
         }
 
         arrowButton.GetComponent<BuildingTypeSelectButtonSingleUI>().SetSelected(activeBuildingSO == null);
+    }
+
+    public void Hide() {
+        gameObject.SetActive(false);
     }
 }

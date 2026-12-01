@@ -75,7 +75,7 @@ public class HealthBarUI : MonoBehaviour {
     }
 
     private void UpdateHealthBarVisibility() {
-        if (healthSystem.IsFullHealth()) {
+        if (healthSystem.IsFullHealth() || healthSystem.IsDead()) {
             Hide();
         } else {
             Show();

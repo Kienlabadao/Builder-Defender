@@ -4,5 +4,6 @@ using UnityEngine;
 public class ResourceSO : ScriptableObject {
     public string resourseName;
     public Sprite sprite;
+    public Sprite harvestorSprite;
     public Color color;
 }

@@ -25,15 +25,28 @@ public class ResourceGeneratorUI : MonoBehaviour {
     }
 
     private void Initialize() {
-        if (resourceGenerator.IsEnabled()) {
+        if (IsGeneratorEnabled()) {
             ResourceGeneratorData resourceGeneratorData = resourceGenerator.GetResourceGeneratorData();
 
             resourceIcon.sprite = resourceGeneratorData.resourceSO.sprite;
-            amountGeneratedPerSecondText.text = $"{resourceGenerator.GetAmountGeneratedPerSecond().ToString("0.#")}/s";
-
-            gameObject.SetActive(true);
-        } else {
-            gameObject.SetActive(false);
+            amountGeneratedPerSecondText.text =
+                $"{resourceGenerator.GetAmountGeneratedPerSecond().ToString("0.#")}/s";
         }
+    }
+
+    public void Show() {
+        if (IsGeneratorEnabled()) {
+            gameObject.SetActive(true);
+
+            progressUI.SetProgressAmount(1 - resourceGenerator.GetGenerateResourceTimerNormalized());
+        }
+    }
+
+    public void Hide() {
+        gameObject.SetActive(false);
+    }
+
+    public bool IsGeneratorEnabled() {
+        return resourceGenerator.IsEnabled();
     }
 }

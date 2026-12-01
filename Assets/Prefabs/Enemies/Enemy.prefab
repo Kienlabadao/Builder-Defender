@@ -533,7 +533,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b388e8df87a86e4aa9915e770b91bd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyVisual
+  enemy: {fileID: 5847236015784222648}
   trailRenderer: {fileID: 8204734355360828750}
+  enemyAttackShakeIntensity: 2
+  enemyAttackShakeDuration: 0.1
+  enemyAttackChromaticAberrationEffectIntensity: 0.5
 --- !u!1001 &2271974505380912298
 PrefabInstance:
   m_ObjectHideFlags: 0

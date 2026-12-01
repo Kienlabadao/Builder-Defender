@@ -1,30 +1,27 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(RectTransform))]
+[RequireComponent(typeof(LayoutGroup))]
+[RequireComponent(typeof(ContentSizeFitter))]
 public class TooltipUI : MonoBehaviour {
     public static TooltipUI Instance { get; private set; }
 
     [SerializeField] private RectTransform canvasRectTransform;
     [SerializeField] private RectTransform backgroundRectTransform;
-    [SerializeField] private TextMeshProUGUI tooltipText;
-    [SerializeField] private TooltipResourceCostUI tooltipResourceCostUI;
+    [SerializeField] private TooltipTextOnlyUI tooltipTextOnlyUI;
+    [SerializeField] private TooltipBuildingTypeSelectUI tooltipBuildingTypeSelectUI;
+    [SerializeField] private TooltipResourceDetailUI tooltipResourceDetailUI;
     [SerializeField] private float tooltipTimerMax = 5f;
-    [SerializeField] private Vector2 padding;
-    [SerializeField] private float spacing;
+    [SerializeField] private float maxWidth = 500f;
 
     private RectTransform rectTransform;
-    private Vector2 tooltipTextSize;
-    private bool isUsingResourceCost = false;
+    private LayoutGroup layoutGroup;
+    private ContentSizeFitter contentSizeFitter;
+    private float contentMaxWidth;
     private float tooltipTimer;
     private bool isTimerActive = false;
-
-    private void OnValidate() {
-        padding.x = Mathf.Max(0f, padding.x);
-        padding.y = Mathf.Max(0f, padding.y);
-        spacing = Mathf.Max(0f, spacing);
-    }
 
     private void Awake() {
         if (Instance != null && Instance != this) {
@@ -33,9 +30,16 @@ public class TooltipUI : MonoBehaviour {
         Instance = this;
 
         rectTransform = GetComponent<RectTransform>();
+        layoutGroup = GetComponent<LayoutGroup>();
+        contentSizeFitter = GetComponent<ContentSizeFitter>();
+
+        contentMaxWidth = maxWidth - layoutGroup.padding.horizontal;
+        contentSizeFitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
     }
 
     private void Start() {
+        GameManager.Instance.OnStateChanged += GameManager_OnStateChanged;
+
         Hide();
     }
 
@@ -53,6 +57,16 @@ public class TooltipUI : MonoBehaviour {
         }
     }
 
+    private void OnDestroy() {
+        GameManager.Instance.OnStateChanged += GameManager_OnStateChanged;
+    }
+
+    private void GameManager_OnStateChanged(object sender, System.EventArgs e) {
+        if (!GameManager.Instance.IsGamePlaying()) {
+            Hide();
+        }
+    }
+
     private void HandleFollowMouse() {
         Vector2 anchoredPosition = Mouse.current.position.ReadValue() / canvasRectTransform.localScale.x;
 
@@ -66,63 +80,84 @@ public class TooltipUI : MonoBehaviour {
         rectTransform.anchoredPosition = anchoredPosition;
     }
 
-    private void SetTooltipText(string text) {
-        tooltipText.text = text;
+    private void SetTooltipWidth() {
+        LayoutRebuilder.ForceRebuildLayoutImmediate(rectTransform);
 
-        tooltipTextSize = tooltipText.GetPreferredValues();
+        float preferredWidth = LayoutUtility.GetPreferredWidth(rectTransform);
+        float width = Mathf.Min(preferredWidth, maxWidth);
 
-        tooltipText.rectTransform.anchoredPosition = new Vector2(padding.x, -padding.y);
+        rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(rectTransform);
     }
 
-    private void SetTooltipBackground() {
-        Vector2 tooltipResourceCostSize = tooltipResourceCostUI.GetContentSize();
-        float rectTransformWidth;
-        float rectTransformHeight;
-
-        if (isUsingResourceCost) {
-            rectTransformWidth = tooltipResourceCostSize.x > tooltipTextSize.x ? tooltipResourceCostSize.x : tooltipTextSize.x;
-            rectTransformHeight = tooltipResourceCostSize.y + tooltipTextSize.y + spacing;
-        } else {
-            rectTransformWidth = tooltipTextSize.x;
-            rectTransformHeight = tooltipTextSize.y;
-        }
-
-        rectTransform.sizeDelta = new Vector2(rectTransformWidth, rectTransformHeight) + (padding * 2);
-    }
-
-    private void SetTooltip(string tooltipText, ResourceAmountData[] resourceAmountDataArray, bool useTimer) {
-        this.isUsingResourceCost = resourceAmountDataArray != null && resourceAmountDataArray.Length > 0;
+    private void SetTooltipTimer(bool useTimer) {
         isTimerActive = useTimer;
+
         if (isTimerActive) {
             tooltipTimer = tooltipTimerMax;
         }
+    }
 
-        SetTooltipText(tooltipText);
-        if (isUsingResourceCost) {
-            tooltipResourceCostUI.Show(resourceAmountDataArray, new Vector2(padding.x, -(padding.y + tooltipTextSize.y + spacing)));
-        } else {
-            tooltipResourceCostUI.Hide();
-        }
-        SetTooltipBackground();
+    private void Show(bool useTimer) {
+        gameObject.SetActive(true);
+
+        SetTooltipWidth();
+
+        SetTooltipTimer(useTimer);
 
         HandleFollowMouse();
-
-        gameObject.SetActive(true);
     }
 
-    public void Show(string tooltipText, bool useTimer = false) {
-        SetTooltip(tooltipText, null, useTimer);
+    public void ShowTextOnlyToolTip(string tooltipText, bool useTimer = false) {
+        Hide();
+
+        tooltipTextOnlyUI.Show(tooltipText);
+
+        Show(useTimer);
     }
 
-    public void Show(string tooltipText, ResourceAmountData[] resourceAmountDataArray, bool useTimer = false) {
-        SetTooltip(tooltipText, resourceAmountDataArray, useTimer);
+    public void ShowBuildingTypeSelectToolTip(
+        string buildingName,
+        ResourceAmountData[] resourceCostDataArray,
+        bool useTimer = false
+    ) {
+        Hide();
+
+        tooltipBuildingTypeSelectUI.Show(buildingName, resourceCostDataArray, contentMaxWidth);
+
+        Show(useTimer);
+    }
+
+    public void ShowResourceCostToolTip(
+        string buildingName,
+        ResourceAmountData[] resourceCostDataArray,
+        bool useTimer = false
+    ) {
+        Hide();
+
+        tooltipBuildingTypeSelectUI.Show(buildingName, resourceCostDataArray, contentMaxWidth);
+
+        Show(useTimer);
+    }
+
+    public void ShowResourceDetailToolTip(
+        ResourceSO resourceSO,
+        bool useTimer = false
+    ) {
+        Hide();
+
+        tooltipResourceDetailUI.Show(resourceSO);
+
+        Show(useTimer);
     }
 
     public void Hide() {
-        isUsingResourceCost = false;
         isTimerActive = false;
 
-        tooltipResourceCostUI.Hide();
+        tooltipTextOnlyUI.Hide();
+        tooltipBuildingTypeSelectUI.Hide();
+        tooltipResourceDetailUI.Hide();
 
         gameObject.SetActive(false);
     }

@@ -13,20 +13,22 @@ MonoBehaviour:
   m_Name: StoneHarvester
   m_EditorClassIdentifier: Assembly-CSharp::BuildingTypeSO
   buildingName: Stone Harvester
-  prefab: {fileID: 6147398714758771776, guid: 405cba54443066a4cbe098f8520a0987, type: 3}
+  prefab: {fileID: 8678022454901206398, guid: 405cba54443066a4cbe098f8520a0987, type: 3}
   sprite: {fileID: 21300000, guid: 2263e91ebcd2a254dab5f4caccb4a7af, type: 3}
+  isHQBuilding: 0
   constructionResourceCostArray:
   - resourceSO: {fileID: 11400000, guid: dbd428ed04b70af44a3761bf4b277e2c, type: 2}
     amount: 30
   minConstructionRadius: 7
   constructionTimerMax: 5
   canBePlaced: 1
+  canBeDemolished: 1
   healthAmountMax: 100
   canGenerateResource: 1
   resourceGeneratorData:
     generateResourceTimerMax: 2
     resourceSO: {fileID: 11400000, guid: 5d9a0912be153834f9f640b2c6b2f6b4, type: 2}
-    resourceDetectionRadius: 5
+    resourceDetectionRadius: 7
     maxResourceAmount: 4
   canDefend: 0
   defenseBuildingData:

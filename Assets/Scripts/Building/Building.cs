@@ -14,31 +14,84 @@ public class Building : MonoBehaviour, IHasHealth, IDamageable, IHealable, ITarg
     [SerializeField] private BuildingSO buildingSO;
 
     private HealthSystem healthSystem;
+    private Action<Building> onDestroyedAction;
 
     private void Awake() {
         healthSystem = GetComponent<HealthSystem>();
 
         healthSystem.OnDied += HealthSystem_OnDied;
+        healthSystem.OnHealed += HealthSystem_OnHealed;
+        healthSystem.OnDamaged += HealthSystem_OnDamaged;
     }
 
     private void OnDestroy() {
         healthSystem.OnDied -= HealthSystem_OnDied;
+        healthSystem.OnHealed -= HealthSystem_OnHealed;
+        healthSystem.OnDamaged -= HealthSystem_OnDamaged;
     }
 
-    private void HealthSystem_OnDied(object sender, EventArgs e) {
+    protected virtual void HealthSystem_OnDied(object sender, EventArgs e) {
+        DestroySelf();
+    }
+
+    private void HealthSystem_OnDamaged(object sender, EventArgs e) {
+        OnDamaged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void HealthSystem_OnHealed(object sender, EventArgs e) {
+        OnHealed?.Invoke(this, EventArgs.Empty);
+    }
+
+    protected void DestroySelf() {
+        onDestroyedAction?.Invoke(this);
+
         OnBuildingDestroyed?.Invoke(this, EventArgs.Empty);
 
-        SoundManager.Instance.PlaySound(SoundManager.Sound.BuildingDestroyed);
-
         Destroy(gameObject);
+    }
+
+    public bool IsHQBuilding() {
+        return buildingSO.isHQBuilding;
     }
 
     public BuildingSO GetBuildingSO() {
         return buildingSO;
     }
 
+    public bool TryGetResourceGeneratorData(out ResourceGeneratorData resourceGeneratorData) {
+        if (CanGenerateResource()) {
+            resourceGeneratorData = buildingSO.resourceGeneratorData;
+
+            return true;
+        } else {
+            resourceGeneratorData = null;
+
+            return false;
+        }
+    }
+
+    public bool TryGetDefenseBuildingData(out DefenseBuildingData defenseBuildingData) {
+        if (CanDefend()) {
+            defenseBuildingData = buildingSO.defenseBuildingData;
+
+            return true;
+        } else {
+            defenseBuildingData = null;
+
+            return false;
+        }
+    }
+
     public bool CanBeDemolished() {
         return GetBuildingSO().canBeDemolished;
+    }
+
+    public bool CanGenerateResource() {
+        return GetBuildingSO().canGenerateResource;
+    }
+
+    public bool CanDefend() {
+        return GetBuildingSO().canDefend;
     }
 
     public float GetHealthAmountMax() {
@@ -63,22 +116,14 @@ public class Building : MonoBehaviour, IHasHealth, IDamageable, IHealable, ITarg
 
     public void Damage(float damageAmount) {
         healthSystem.Damage(damageAmount);
-
-        SoundManager.Instance.PlaySound(SoundManager.Sound.BuildingDamaged);
-
-        OnDamaged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Heal(float healAmount) {
         healthSystem.Heal(healAmount);
-
-        OnHealed?.Invoke(this, EventArgs.Empty);
     }
 
     public void HealFull() {
         healthSystem.HealFull();
-
-        OnHealed?.Invoke(this, EventArgs.Empty);
     }
 
     public Vector3 GetTargetPosition() {
@@ -99,5 +144,23 @@ public class Building : MonoBehaviour, IHasHealth, IDamageable, IHealable, ITarg
 
     public void Deselect() {
         OnBuildingDeselected?.Invoke(this, EventArgs.Empty);
+    }
+
+    public static Building SpawnBuilding(
+        BuildingSO buildingSO,
+        Vector3 position,
+        Action<Building> onDestroyedBuildingAction,
+        Transform parent = null
+    ) {
+        Building building = Instantiate(
+            buildingSO.prefab,
+            position,
+            Quaternion.identity,
+            parent
+        );
+
+        building.onDestroyedAction = onDestroyedBuildingAction;
+
+        return building;
     }
 }

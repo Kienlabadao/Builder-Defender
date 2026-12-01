@@ -15,7 +15,13 @@ public class ResourceGenerator : MonoBehaviour {
 
 
     private void Awake() {
-        resourceGeneratorData = GetComponent<Building>().GetBuildingSO().resourceGeneratorData;
+        Building building = GetComponent<Building>();
+
+        if (building.TryGetResourceGeneratorData(out ResourceGeneratorData resourceGeneratorData)) {
+            this.resourceGeneratorData = resourceGeneratorData;
+        } else {
+            throw new InvalidOperationException($"Building {building.name} does not have ResourceGeneratorData.");
+        }
     }
 
     private void Start() {
@@ -123,5 +129,32 @@ public class ResourceGenerator : MonoBehaviour {
             resourceGeneratorData,
             nearbyResourceNodeAmount
         ));
+    }
+
+    public static int GetActiveHarvesterInList(List<ResourceGenerator> resourceGeneratorList, ResourceSO resourceSO) {
+        int count = 0;
+
+        foreach (ResourceGenerator resourceGenerator in resourceGeneratorList) {
+            if (
+                resourceGenerator.GetResourceGeneratorData().resourceSO == resourceSO &&
+                resourceGenerator.IsEnabled()
+            ) {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    public static float GetGenerationSpeedInList(List<ResourceGenerator> resourceGeneratorList, ResourceSO resourceSO) {
+        float generationSpeed = 0;
+
+        foreach (ResourceGenerator resourceGenerator in resourceGeneratorList) {
+            if (resourceGenerator.GetResourceGeneratorData().resourceSO == resourceSO) {
+                generationSpeed += resourceGenerator.GetAmountGeneratedPerSecond();
+            }
+        }
+
+        return generationSpeed;
     }
 }

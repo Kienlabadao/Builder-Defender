@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: GoldHarvester
   m_EditorClassIdentifier: Assembly-CSharp::BuildingTypeSO
   buildingName: Gold Harvester
-  prefab: {fileID: 2735704610643961333, guid: a2c7d2884a2cf36409280d47b6bf91c0, type: 3}
+  prefab: {fileID: 636794421543222475, guid: a2c7d2884a2cf36409280d47b6bf91c0, type: 3}
   sprite: {fileID: 21300000, guid: 8ead931dd91bff8489e75de9c414f17f, type: 3}
+  isHQBuilding: 0
   constructionResourceCostArray:
   - resourceSO: {fileID: 11400000, guid: dbd428ed04b70af44a3761bf4b277e2c, type: 2}
     amount: 50
@@ -23,6 +24,7 @@ MonoBehaviour:
   minConstructionRadius: 7
   constructionTimerMax: 5
   canBePlaced: 1
+  canBeDemolished: 1
   healthAmountMax: 100
   canGenerateResource: 1
   resourceGeneratorData:

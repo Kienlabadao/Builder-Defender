@@ -9,8 +9,8 @@ public class SelectionManager : MonoBehaviour {
 
     private ISelectable hoveredObject = null;
     private ISelectable selectedObject = null;
-
     private bool isInteractInputRecieved = false;
+    private bool isSelectionEnabled;
 
     private void Awake() {
         if (Instance != null && Instance != this) {
@@ -22,17 +22,24 @@ public class SelectionManager : MonoBehaviour {
     private void Start() {
         GameInputManager.Instance.OnInteractAction += GameInputManager_OnInteractAction;
         BuildingManager.Instance.OnBuildModeActive += BuildingManager_OnBuildModeActive;
+        GameManager.Instance.OnStateChanged += GameManager_OnStateChanged;
+        GameManager.Instance.OnGamePaused += GameManager_OnGamePaused;
+        GameManager.Instance.OnGameUnpaused += GameManager_OnGameUnpaused;
+
+        SetSelectionEnabled(GameManager.Instance.IsGamePlaying());
     }
 
     private void Update() {
-        HandleHovering();
+        if (isSelectionEnabled) {
+            HandleHovering();
 
-        if (isInteractInputRecieved) {
-            isInteractInputRecieved = false;
+            if (isInteractInputRecieved) {
+                isInteractInputRecieved = false;
 
-            if (!EventSystem.current.IsPointerOverGameObject()) {
-                HandleHovering();
-                HandleSelection();
+                if (!EventSystem.current.IsPointerOverGameObject()) {
+                    HandleHovering();
+                    HandleSelection();
+                }
             }
         }
     }
@@ -40,6 +47,21 @@ public class SelectionManager : MonoBehaviour {
     private void OnDestroy() {
         GameInputManager.Instance.OnInteractAction -= GameInputManager_OnInteractAction;
         BuildingManager.Instance.OnBuildModeActive -= BuildingManager_OnBuildModeActive;
+        GameManager.Instance.OnStateChanged -= GameManager_OnStateChanged;
+        GameManager.Instance.OnGamePaused -= GameManager_OnGamePaused;
+        GameManager.Instance.OnGameUnpaused -= GameManager_OnGameUnpaused;
+    }
+
+    private void GameManager_OnGameUnpaused(object sender, EventArgs e) {
+        SetSelectionEnabled(GameManager.Instance.IsGamePlaying());
+    }
+
+    private void GameManager_OnGamePaused(object sender, EventArgs e) {
+        SetSelectionEnabled(false);
+    }
+
+    private void GameManager_OnStateChanged(object sender, EventArgs e) {
+        SetSelectionEnabled(GameManager.Instance.IsGamePlaying());
     }
 
     private void BuildingManager_OnBuildModeActive(object sender, BuildingManager.OnBuildModeActiveEventArgs e) {
@@ -51,8 +73,17 @@ public class SelectionManager : MonoBehaviour {
         isInteractInputRecieved = true;
     }
 
+    private void SetSelectionEnabled(bool enabled) {
+        isSelectionEnabled = enabled;
+
+        if (!isSelectionEnabled) {
+            SetHoveredObject(null);
+            HandleSelection();
+        }
+    }
+
     private void HandleHovering() {
-        if (!BuildingManager.Instance.IsBuildModeActive()) {
+        if (isSelectionEnabled && !BuildingManager.Instance.IsBuildModeActive()) {
             Collider2D collider2D = Physics2D.OverlapPoint(
                 UtilsClass.GetMouseWorldPosition(),
                 selectionLayerMask

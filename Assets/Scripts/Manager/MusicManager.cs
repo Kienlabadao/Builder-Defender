@@ -20,6 +20,9 @@ public class MusicManager : MonoBehaviour {
     private bool wasPlaying = false;
 
     private void Awake() {
+        if (Instance != null && Instance != this) {
+            Debug.LogError("There is more than one MusicManager instance!");
+        }
         Instance = this;
 
         audioSource = GetComponent<AudioSource>();
@@ -81,5 +84,10 @@ public class MusicManager : MonoBehaviour {
 
     public float GetVolumeNormalized() {
         return ((float)volume) / MAX_VOLUME;
+    }
+
+    public static void ResetStaticData() {
+        musicTime = 0f;
+        currentTrack = 0;
     }
 }

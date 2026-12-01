@@ -28,7 +28,7 @@ public class BuildModeInfoUI : MonoBehaviour {
 
     private void Show(BuildingSO buildingSO) {
         buildingNameText.text = buildingSO.buildingName;
-        placementRulesUI.Show();
+        placementRulesUI.Show(buildingSO);
 
         if (buildingSO.canGenerateResource) {
             harvesterEffectivenessUI.Show(buildingSO.resourceGeneratorData);
@@ -39,7 +39,7 @@ public class BuildModeInfoUI : MonoBehaviour {
         gameObject.SetActive(true);
     }
 
-    private void Hide() {
+    public void Hide() {
         placementRulesUI.Hide();
         harvesterEffectivenessUI.Hide();
 

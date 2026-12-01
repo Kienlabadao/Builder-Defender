@@ -13,15 +13,15 @@ public class CameraMinimapIcon : MonoBehaviour {
         minimapIconSprite = spriteRenderer.sprite;
 
         cameraHandler.OnInitializeCompleted += CameraHandler_OnInitializeCompleted;
-        cameraHandler.OnZoom += CameraHandler_OnZoom;
+        cameraHandler.OnOrthographicSizeChanged += CameraHandler_OnOrthographicSizeChanged;
     }
 
     private void OnDestroy() {
         cameraHandler.OnInitializeCompleted -= CameraHandler_OnInitializeCompleted;
-        cameraHandler.OnZoom -= CameraHandler_OnZoom;
+        cameraHandler.OnOrthographicSizeChanged -= CameraHandler_OnOrthographicSizeChanged;
     }
 
-    private void CameraHandler_OnZoom(object sender, CameraHandler.OnZoomEventArgs e) {
+    private void CameraHandler_OnOrthographicSizeChanged(object sender, CameraHandler.OnZoomEventArgs e) {
         SetTransformScale();
     }
 

@@ -14,6 +14,11 @@ public class EnemyWaveManager : MonoBehaviour {
         GameOver,
     }
 
+    public enum NextWaveBehavior {
+        KillRemainingEnemies,
+        StartAfterSpawning,
+    }
+
     [SerializeField] private WaveSpawningListSO waveSpawningListSO;
     [SerializeField] private Transform[] spawnPositionTransformArray;
     [SerializeField] private Transform nextWaveSpawnPositionTransform;
@@ -22,6 +27,16 @@ public class EnemyWaveManager : MonoBehaviour {
     [SerializeField] private float nextWaveSpawnTimerMax = 10f;
     [SerializeField] private float nextEnemySpawnTimerMaxOffset = .2f;
     [SerializeField] private float enemySpawnPositionMaxOffset = 10f;
+    [SerializeField] private float healthMultiplierIncrement = .5f;
+    [SerializeField] private int wavesPerHealthMultiplierIncrease = 5;
+    [SerializeField] private float startingHealthMultiplier = 1f;
+    [SerializeField] private float damageMultiplierIncrement = 1f;
+    [SerializeField] private int wavesPerDamageMultiplierIncrease = 10;
+    [SerializeField] private float startingDamageMultiplier = 1f;
+    [SerializeField] private float moveSpeedMultiplierIncrement = .25f;
+    [SerializeField] private int wavesPerMoveSpeedMultiplierIncrease = 5;
+    [SerializeField] private float startingMoveSpeedMultiplier = 1f;
+    [SerializeField] private NextWaveBehavior nextWaveBehavior = NextWaveBehavior.KillRemainingEnemies;
 
     private State state = State.WaitingToSpawnNextWave;
     private float nextWaveSpawnTimer;
@@ -29,9 +44,13 @@ public class EnemyWaveManager : MonoBehaviour {
     private WaveSpawningSO[] waveSpawningSOArray;
     private WaveSpawningData[] lastDefinedWaveSpawningDataArray;
     private List<WaveSpawningData> currentWaveSpawningDataList;
+    private List<Enemy> spawnedEnemyList;
     private Transform spawnPositionTransform;
     private int waveNumber = 0;
     private int extraWaveNumber = 0;
+    private float healthMultiplier;
+    private float moveSpeedMultiplier;
+    private float damageMultiplier;
 
     private void Awake() {
         if (Instance != null && Instance != this) {
@@ -40,7 +59,13 @@ public class EnemyWaveManager : MonoBehaviour {
         Instance = this;
 
         nextWaveSpawnTimer = nextWaveSpawnTimerMax;
+        healthMultiplier = startingHealthMultiplier;
+        damageMultiplier = startingDamageMultiplier;
+        moveSpeedMultiplier = startingMoveSpeedMultiplier;
+
         currentWaveSpawningDataList = new List<WaveSpawningData>();
+        spawnedEnemyList = new List<Enemy>();
+
         waveSpawningSOArray = waveSpawningListSO.waveSpawningSOArray;
         lastDefinedWaveSpawningDataArray = waveSpawningSOArray[waveSpawningSOArray.Length - 1].waveSpawningDataArray;
         SetSpawningPositionTransform();
@@ -57,26 +82,7 @@ public class EnemyWaveManager : MonoBehaviour {
 
                 break;
             case State.SpawningWave:
-                if (currentWaveSpawningDataList.Count > 0) {
-                    nextEnemySpawnTimer -= Time.deltaTime;
-
-                    if (nextEnemySpawnTimer <= 0f) {
-                        nextEnemySpawnTimer = UnityEngine.Random.Range(0f, nextEnemySpawnTimerMaxOffset);
-
-                        Vector3 spawnPosition = spawnPositionTransform.position + UtilsClass.GetRandomDir() * UnityEngine.Random.Range(0f, enemySpawnPositionMaxOffset);
-                        int waveSpawningDataIndex = UnityEngine.Random.Range(0, currentWaveSpawningDataList.Count - 1);
-                        WaveSpawningData waveSpawningData = currentWaveSpawningDataList[waveSpawningDataIndex];
-
-                        EnemySpawnManager.Instance.SpawnEnemy(waveSpawningData.enemySO, spawnPosition);
-                        waveSpawningData.spawnAmount--;
-
-                        if (waveSpawningData.spawnAmount <= 0) {
-                            currentWaveSpawningDataList.Remove(waveSpawningData);
-                        }
-                    }
-                } else {
-                    ChangeState(State.WaitingToSpawnNextWave);
-                }
+                HandleWaveSpawning();
 
                 break;
             case State.GameOver:
@@ -86,9 +92,29 @@ public class EnemyWaveManager : MonoBehaviour {
         }
     }
 
-    private void SpawnWave() {
-        waveNumber++;
+    private void EnemyDie(Enemy enemy) {
+        spawnedEnemyList.Remove(enemy);
 
+        if (nextWaveBehavior == NextWaveBehavior.KillRemainingEnemies) {
+            if (spawnedEnemyList.Count <= 0 && currentWaveSpawningDataList.Count <= 0) {
+                ChangeState(State.WaitingToSpawnNextWave);
+            }
+        }
+    }
+
+    private void HandleIncreaseMultiplier() {
+        if (waveNumber % wavesPerHealthMultiplierIncrease == 0) {
+            healthMultiplier += healthMultiplierIncrement;
+        }
+        if (waveNumber % wavesPerDamageMultiplierIncrease == 0) {
+            damageMultiplier += damageMultiplierIncrement;
+        }
+        if (waveNumber % wavesPerMoveSpeedMultiplierIncrease == 0) {
+            moveSpeedMultiplier += moveSpeedMultiplierIncrement;
+        }
+    }
+
+    private void InitializeWave() {
         if (waveNumber <= waveSpawningSOArray.Length) {
             foreach (WaveSpawningData waveSpawningData in waveSpawningSOArray[waveNumber - 1].waveSpawningDataArray) {
                 currentWaveSpawningDataList.Add(new WaveSpawningData(waveSpawningData));
@@ -113,6 +139,41 @@ public class EnemyWaveManager : MonoBehaviour {
         OnWaveNumberChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    private void HandleWaveSpawning() {
+        if (currentWaveSpawningDataList.Count > 0) {
+            nextEnemySpawnTimer -= Time.deltaTime;
+
+            if (nextEnemySpawnTimer <= 0f) {
+                nextEnemySpawnTimer = UnityEngine.Random.Range(0f, nextEnemySpawnTimerMaxOffset);
+
+                Vector3 spawnPosition = spawnPositionTransform.position + UtilsClass.GetRandomDir() * UnityEngine.Random.Range(0f, enemySpawnPositionMaxOffset);
+                int waveSpawningDataIndex = UnityEngine.Random.Range(0, currentWaveSpawningDataList.Count - 1);
+                WaveSpawningData waveSpawningData = currentWaveSpawningDataList[waveSpawningDataIndex];
+
+                spawnedEnemyList.Add(
+                    EnemySpawnManager.Instance.SpawnEnemy(
+                        waveSpawningData.enemySO,
+                        spawnPosition, EnemyDie,
+                        healthMultiplier,
+                        damageMultiplier,
+                        moveSpeedMultiplier
+                    )
+                );
+                waveSpawningData.spawnAmount--;
+
+                if (waveSpawningData.spawnAmount <= 0) {
+                    currentWaveSpawningDataList.Remove(waveSpawningData);
+                }
+
+                if (currentWaveSpawningDataList.Count <= 0) {
+                    nextWaveSpawnPositionTransform.gameObject.SetActive(false);
+                }
+            }
+        } else if (nextWaveBehavior == NextWaveBehavior.StartAfterSpawning) {
+            ChangeState(State.WaitingToSpawnNextWave);
+        }
+    }
+
     private void SetSpawningPositionTransform() {
         spawnPositionTransform = spawnPositionTransformArray[UnityEngine.Random.Range(0, spawnPositionTransformArray.Length)];
         nextWaveSpawnPositionTransform.position = spawnPositionTransform.position;
@@ -124,16 +185,20 @@ public class EnemyWaveManager : MonoBehaviour {
         switch (state) {
             case State.WaitingToSpawnNextWave:
                 nextWaveSpawnTimer = nextWaveSpawnTimerMax;
+                nextWaveSpawnPositionTransform.gameObject.SetActive(true);
 
                 SetSpawningPositionTransform();
 
                 break;
             case State.SpawningWave:
-                SpawnWave();
+                waveNumber++;
+
+                HandleIncreaseMultiplier();
+                InitializeWave();
 
                 break;
             case State.GameOver:
-                break;
+                throw new NotImplementedException($"Finite wave not implemented!");
             default:
                 throw new NotImplementedException($"State {state} not implemented!");
         }

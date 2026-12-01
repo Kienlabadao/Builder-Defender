@@ -39,4 +39,8 @@ public class ResourcesUI : MonoBehaviour {
             resourceTransform.GetComponent<ResourcesSingleUI>().SetAmount(ResourceManager.Instance.GetResourceAmount(resourceSO));
         }
     }
+
+    public void Hide() {
+        gameObject.SetActive(false);
+    }
 }

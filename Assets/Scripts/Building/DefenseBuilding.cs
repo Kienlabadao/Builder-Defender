@@ -8,7 +8,7 @@ public class DefenseBuilding : MonoBehaviour, IRequiresTargetSystem {
     private TargetingSystem targetingSystem;
     private DefenseBuildingData defenseBuildingData;
     private Enemy targetEnemy;
-    private int previousTargetSpawnID;
+    private int targetSpawnID;
     private float attackTimer;
 
     private void Awake() {
@@ -22,22 +22,33 @@ public class DefenseBuilding : MonoBehaviour, IRequiresTargetSystem {
     }
 
     private void HandleTargeting() {
-        targetEnemy = targetingSystem.GetCurrentTarget() as Enemy;
+        Enemy newTarget = targetingSystem.GetCurrentTarget() as Enemy;
 
-        if (targetEnemy == null || !targetEnemy.gameObject.activeSelf) {
+        // 1. If there is no valid target, clear the reference and ID
+        if (newTarget == null || !newTarget.gameObject.activeInHierarchy) {
+            targetEnemy = null;
+            targetSpawnID = -1; // Assuming valid SpawnIDs are >= 0
             return;
         }
 
-        // Reset timer everytime defense found a new target
-        if (targetEnemy.GetSpawnID() != previousTargetSpawnID) {
-            attackTimer = defenseBuildingData.attackSpeed;
+        // 2. If we acquired a brand new target (or a recycled instance with a new ID)
+        if (newTarget != targetEnemy || newTarget.GetSpawnID() != targetSpawnID) {
+            targetEnemy = newTarget;
+            targetSpawnID = targetEnemy.GetSpawnID();
+            attackTimer = defenseBuildingData.attackSpeed; // Or 0f if you want an instant first shot
         }
+    }
 
-        previousTargetSpawnID = targetEnemy.GetSpawnID();
+    private bool IsTargetValid() {
+        return targetEnemy != null
+            && targetEnemy.gameObject.activeInHierarchy
+            && targetEnemy.GetSpawnID() == targetSpawnID
+            && (targetEnemy.transform.position - transform.position).sqrMagnitude
+                <= defenseBuildingData.range * defenseBuildingData.range;
     }
 
     private void HandleShooting() {
-        if (targetEnemy != null) {
+        if (IsTargetValid()) {
             attackTimer -= Time.deltaTime;
 
             if (attackTimer <= 0f) {
@@ -50,6 +61,9 @@ public class DefenseBuilding : MonoBehaviour, IRequiresTargetSystem {
                     defenseBuildingData.baseDamage
                 );
             }
+        } else {
+            targetEnemy = null;
+            targetSpawnID = -1;
         }
     }
 

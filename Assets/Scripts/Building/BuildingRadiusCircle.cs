@@ -52,10 +52,8 @@ public class BuildingRadiusCircle : MonoBehaviour {
     }
 
     private void SetSelectedRadiusCircle() {
-        BuildingSO buildingSO = building.GetBuildingSO();
-
-        if (buildingSO.canDefend) {
-            radiusCircle.Show(RadiusCircleType.AttackRange, buildingSO.defenseBuildingData.range);
+        if (building.TryGetDefenseBuildingData(out DefenseBuildingData defenseBuildingData)) {
+            radiusCircle.Show(RadiusCircleType.AttackRange, defenseBuildingData.range);
         } else {
             radiusCircle.Hide();
         }

@@ -6,6 +6,7 @@ public class GameManager : MonoBehaviour {
 
     private enum State {
         GamePlaying,
+        PreparingGameOver,
         GameOver,
     }
 
@@ -14,9 +15,14 @@ public class GameManager : MonoBehaviour {
     public event EventHandler OnGameUnpaused;
 
     [SerializeField] private SpawnDatabaseSO spawnDatabaseSO;
+    [SerializeField] private float secondsPerInGameDay = 60f;
+    [SerializeField] private float preparingGameOverTimerMax = 5f;
 
     private State state = State.GamePlaying;
     private bool isGamePaused = false;
+    private float totalGameTime = 0f;
+    private bool startTrasitioningFromPreparingGameOverState = false;
+    private float preparingGameOverTimer;
 
     private void Awake() {
         if (Instance != null && Instance != this) {
@@ -30,11 +36,36 @@ public class GameManager : MonoBehaviour {
     }
 
     private void Start() {
+        BuildingManager.Instance.OnHQBuildingCollapsing += BuildingManager_OnHQBuildingCollapsing;
         BuildingManager.Instance.OnHQBuildingDestroyed += BuildingManager_OnHQBuildingDestroyed;
         GameInputManager.Instance.OnMenuAction += GameInputManager_OnMenuAction;
     }
 
+    private void Update() {
+        switch (state) {
+            case State.GamePlaying:
+                totalGameTime += Time.deltaTime;
+
+                break;
+            case State.PreparingGameOver:
+                if (startTrasitioningFromPreparingGameOverState) {
+                    preparingGameOverTimer -= Time.unscaledDeltaTime;
+
+                    if (preparingGameOverTimer <= 0f) {
+                        ChangeState(State.GameOver);
+                    }
+                }
+
+                break;
+            case State.GameOver:
+                break;
+            default:
+                throw new NotImplementedException($"State {state} not implemented!");
+        }
+    }
+
     private void OnDestroy() {
+        BuildingManager.Instance.OnHQBuildingCollapsing -= BuildingManager_OnHQBuildingCollapsing;
         BuildingManager.Instance.OnHQBuildingDestroyed -= BuildingManager_OnHQBuildingDestroyed;
         GameInputManager.Instance.OnMenuAction -= GameInputManager_OnMenuAction;
     }
@@ -50,16 +81,25 @@ public class GameManager : MonoBehaviour {
     }
 
     private void BuildingManager_OnHQBuildingDestroyed(object sender, System.EventArgs e) {
-        ChangeState(State.GameOver);
+        startTrasitioningFromPreparingGameOverState = true;
+    }
+
+    private void BuildingManager_OnHQBuildingCollapsing(object sender, EventArgs e) {
+        ChangeState(State.PreparingGameOver);
     }
 
     private void ChangeState(State state) {
         this.state = state;
 
         switch (state) {
+            case State.PreparingGameOver:
+                startTrasitioningFromPreparingGameOverState = false;
+                preparingGameOverTimer = preparingGameOverTimerMax;
+                Time.timeScale = 0f;
+
+                break;
             case State.GameOver:
                 SoundManager.Instance.PlaySound(SoundManager.Sound.GameOver);
-                Time.timeScale = 0f;
 
                 break;
         }
@@ -85,11 +125,27 @@ public class GameManager : MonoBehaviour {
         return state == State.GamePlaying;
     }
 
+    public bool IsPreparingGameOver() {
+        return state == State.PreparingGameOver;
+    }
+
     public bool IsGameOver() {
         return state == State.GameOver;
     }
 
     public bool IsGamePaused() {
         return isGamePaused;
+    }
+
+    public float GetTotalGameTime() {
+        return totalGameTime;
+    }
+
+    public float GetCurrentDayTime() {
+        return totalGameTime % secondsPerInGameDay;
+    }
+
+    public float GetCurrentDayProgress() {
+        return GetCurrentDayTime() / secondsPerInGameDay;
     }
 }

@@ -38,14 +38,14 @@ public class Projectile : MonoBehaviour {
     }
 
     private void HandleMovement() {
-        Vector3 moveDir;
+        Vector3 moveDir = transform.right;
 
         if (targetEnemy != null &&
-            targetEnemy.gameObject.activeSelf &&
+            targetEnemy.gameObject.activeInHierarchy &&
             targetEnemy.GetSpawnID() == targetSpawnID
         ) {
             moveDir = (targetEnemy.transform.position - transform.position).normalized;
-        } else {
+        } else if (lastMoveDir != null) {
             moveDir = lastMoveDir;
         }
 
