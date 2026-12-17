@@ -1,9 +1,11 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
+[AutoStaticsCleanup]
 [RequireComponent(typeof(Volume))]
-public class ChromaticAberrationEffect : MonoBehaviour {
+public partial class ChromaticAberrationEffect : MonoBehaviour {
     public static ChromaticAberrationEffect Instance { get; private set; }
 
     public const float MAX_INTENSITY = 1f;

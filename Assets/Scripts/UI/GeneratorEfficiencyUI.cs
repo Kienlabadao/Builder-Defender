@@ -10,7 +10,10 @@ public class GeneratorEfficiencyUI : MonoBehaviour {
     private ResourceGeneratorData resourceGeneratorData;
 
     private void Update() {
-        efficiencyText.text = $"{ResourceGenerator.GetEfficiencyPercentage(resourceGeneratorData, buildingGhost.transform.position)}%";
+        efficiencyText.SetText(
+            "{0}%",
+            ResourceGenerator.GetEfficiencyPercentage(resourceGeneratorData, buildingGhost.transform.position)
+        );
     }
 
     public void Show(ResourceGeneratorData resourceGeneratorData) {

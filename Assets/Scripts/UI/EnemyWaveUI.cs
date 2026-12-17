@@ -80,11 +80,11 @@ public class EnemyWaveUI : MonoBehaviour, IRequiresTargetSystem {
     }
 
     private void SetWaveNumberText(int waveNumber) {
-        waveNumberText.text = $"Wave {waveNumber}";
+        waveNumberText.SetText("Wave {0}", waveNumber);
     }
 
     private void SetWaveMessageText(float nextWaveSpawnTimer) {
-        waveMessageText.text = $"Next Wave in {Mathf.CeilToInt(nextWaveSpawnTimer)}s";
+        waveMessageText.SetText("Next Wave in {0}s", Mathf.CeilToInt(nextWaveSpawnTimer));
     }
 
     private void ShowWaitingToSpawnNextWaveVisual() {

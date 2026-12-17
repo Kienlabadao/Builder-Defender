@@ -30,7 +30,7 @@ public class ResourceGeneratorUI : MonoBehaviour {
 
             resourceIcon.sprite = resourceGeneratorData.resourceSO.sprite;
             amountGeneratedPerSecondText.text =
-                $"{resourceGenerator.GetAmountGeneratedPerSecond().ToString("0.#")}/s";
+                $"{resourceGenerator.GetAmountGeneratedPerSecond():0.#}/s";
         }
     }
 

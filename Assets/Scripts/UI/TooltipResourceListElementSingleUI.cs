@@ -11,6 +11,6 @@ public class TooltipResourceListElementSingleUI : MonoBehaviour {
     }
 
     public void SetAmount(int amount) {
-        amountText.text = amount.ToString();
+        amountText.SetText("{0}", amount);
     }
 }

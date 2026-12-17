@@ -1,8 +1,10 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class SelectionManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class SelectionManager : MonoBehaviour {
     public static SelectionManager Instance { get; private set; }
 
     [SerializeField] private LayerMask selectionLayerMask;

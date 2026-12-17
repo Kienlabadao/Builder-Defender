@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class BuildingGhost : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class BuildingGhost : MonoBehaviour {
     public static BuildingGhost Instance { get; private set; }
 
     [SerializeField] private SpriteRenderer ghostSpriteRenderer;

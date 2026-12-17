@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class ResourceManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class ResourceManager : MonoBehaviour {
     [Serializable]
     public struct RepairResourceCostData {
         public ResourceAmountData resourceAmountData;
@@ -85,7 +87,7 @@ public class ResourceManager : MonoBehaviour {
     }
 
     public ResourceAmountData[] GetRepairResourceCost(float missingHealth) {
-        List<ResourceAmountData> resourceAmountCost = new List<ResourceAmountData>();
+        List<ResourceAmountData> resourceAmountCost = new();
 
         if (missingHealth > 0f) {
             foreach (RepairResourceCostData repairResourceCostData in repairResourceCostDataArray) {

@@ -96,7 +96,10 @@ public static class UtilsClass {
                 break;
             case GridLayoutGroup.Constraint.Flexible:
                 Vector2 rectTransformSize = gridLayoutGroup.GetComponent<RectTransform>().rect.size;
-                Vector2 paddingSize = new Vector2(gridLayoutGroup.padding.horizontal, gridLayoutGroup.padding.vertical);
+                Vector2 paddingSize = new(
+                    gridLayoutGroup.padding.horizontal,
+                    gridLayoutGroup.padding.vertical
+                );
                 Vector2 availableSize = rectTransformSize - paddingSize;
                 Vector2 cellSize = gridLayoutGroup.cellSize;
                 Vector2 spacingSize = gridLayoutGroup.spacing;

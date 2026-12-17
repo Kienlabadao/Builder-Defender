@@ -38,6 +38,6 @@ public class ResourcesSingleUI : MonoBehaviour {
     }
 
     public void SetAmount(int amount) {
-        amountText.text = amount.ToString();
+        amountText.SetText("{0}", amount);
     }
 }

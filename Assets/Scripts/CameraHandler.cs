@@ -1,10 +1,12 @@
 using System;
 using Unity.Cinemachine;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[AutoStaticsCleanup]
 [RequireComponent(typeof(CinemachineCamera))]
-public class CameraHandler : MonoBehaviour {
+public partial class CameraHandler : MonoBehaviour {
     public static CameraHandler Instance { get; private set; }
 
     private const string PLAYER_PREFS_EDGE_SCROLLING = "EdgeScrolling";

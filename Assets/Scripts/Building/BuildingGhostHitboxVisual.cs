@@ -29,7 +29,7 @@ public class BuildingGhostHitboxVisual : MonoBehaviour {
         Vector2 colliderSize = boxCollider2D.size;
         Bounds spriteBounds = hitboxSpriteRenderer.sprite.bounds;
 
-        Vector2 scale = new Vector2(
+        Vector2 scale = new(
             colliderSize.x / spriteBounds.size.x,
             colliderSize.y / spriteBounds.size.y
         );

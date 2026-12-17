@@ -1,8 +1,10 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
+[AutoStaticsCleanup]
 [RequireComponent(typeof(AudioSource))]
-public class MusicManager : MonoBehaviour {
+public partial class MusicManager : MonoBehaviour {
     public static MusicManager Instance { get; private set; }
     private static int volume = 5;
     private static float musicTime;

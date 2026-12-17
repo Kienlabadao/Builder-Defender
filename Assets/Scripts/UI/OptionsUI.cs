@@ -10,16 +10,16 @@ public class OptionsUI : MonoBehaviour {
     [SerializeField] private Toggle edgeScrollingToggle;
 
     private void Awake() {
-        soundSlider.onValueChanged.AddListener((float value) => {
+        soundSlider.onValueChanged.AddListener(value => {
             SoundManager.Instance.ChangeVolume((int)value);
         });
-        musicSlider.onValueChanged.AddListener((float value) => {
+        musicSlider.onValueChanged.AddListener(value => {
             MusicManager.Instance.ChangeVolume((int)value);
         });
-        screenShakeIntensitySlider.onValueChanged.AddListener((float value) => {
+        screenShakeIntensitySlider.onValueChanged.AddListener(value => {
             CameraHandler.Instance.ChangeScreenShakeIntensity((int)value);
         });
-        edgeScrollingToggle.onValueChanged.AddListener((bool value) => {
+        edgeScrollingToggle.onValueChanged.AddListener(value => {
             CameraHandler.Instance.SetEdgeScrolling(value);
         });
         resumeButton.onClick.AddListener(() => {

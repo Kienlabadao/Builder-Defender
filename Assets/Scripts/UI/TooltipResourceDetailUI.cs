@@ -104,7 +104,7 @@ public class TooltipResourceDetailUI : MonoBehaviour {
     }
 
     private void SetGenerationSpeedElementUI() {
-        generationSpeedElementUI.SetText($"{generatorSpeed.ToString("0.#")}/s");
+        generationSpeedElementUI.SetText($"{generatorSpeed:0.#}/s");
     }
 
     public void Show(ResourceSO resourceSO) {

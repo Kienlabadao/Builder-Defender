@@ -1,10 +1,12 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
+[AutoStaticsCleanup]
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(HealthSystem))]
 [RequireComponent(typeof(TargetingSystem))]
-public class Enemy : MonoBehaviour, IHasHealth, IDamageable, ITargetable, IRequiresTargetSystem {
+public partial class Enemy : MonoBehaviour, IHasHealth, IDamageable, ITargetable, IRequiresTargetSystem {
     private static int nextSpawnId;
 
     private const float TARGET_MAX_RADIUS = 10f;

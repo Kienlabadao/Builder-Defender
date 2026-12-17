@@ -1,7 +1,9 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class ParticleSpawnManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class ParticleSpawnManager : MonoBehaviour {
     public static ParticleSpawnManager Instance { get; private set; }
 
     public enum Particle {

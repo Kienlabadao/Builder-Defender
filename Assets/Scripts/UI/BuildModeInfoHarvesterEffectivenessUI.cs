@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -22,8 +23,12 @@ public class BuildModeInfoHarvesterEffectivenessUI : MonoBehaviour {
         int maxResourceAmount = resourceGeneratorData.maxResourceAmount;
         float generateSpeed = ResourceGenerator.GetGeneratorAmountGeneratedPerSecond(resourceGeneratorData, nearbyResourceNodeAmount);
 
-        generateSpeedText.text = $"{generateSpeed.ToString("0.#")}/s";
-        resourceNodeCountText.text = $"{nearbyResourceNodeAmount}/{maxResourceAmount}";
+        generateSpeedText.text = $"{generateSpeed:0.#}/s";
+        resourceNodeCountText.SetText(
+            "{0}/{1}".AsSpan(),
+            nearbyResourceNodeAmount,
+            maxResourceAmount
+        );
 
         if (nearbyResourceNodeAmount == 0) {
             resourceNodeCountText.color = noResourceNodeNearbyTextColor;

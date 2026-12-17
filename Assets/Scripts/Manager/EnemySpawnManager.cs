@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class EnemySpawnManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class EnemySpawnManager : MonoBehaviour {
     private class EnemyPoolData {
         public PrefabPool<Enemy> enemyPool;
         public GameObject poolParent;
@@ -22,10 +24,10 @@ public class EnemySpawnManager : MonoBehaviour {
         enemyPoolDataDictionary = new Dictionary<EnemySO, EnemyPoolData>();
 
         foreach (EnemySO enemySO in enemyListSO.enemySOArray) {
-            GameObject poolParent = new GameObject($"{enemySO.name}Pool");
+            GameObject poolParent = new($"{enemySO.name}Pool");
             poolParent.transform.SetParent(transform);
 
-            PrefabPool<Enemy> enemyPool = new PrefabPool<Enemy>(
+            PrefabPool<Enemy> enemyPool = new(
                 enemySO.enemyPrefab,
                 poolParent.transform,
                 enemySO.poolInitialSize,

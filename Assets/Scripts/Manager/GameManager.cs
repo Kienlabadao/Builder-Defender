@@ -1,7 +1,9 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class GameManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class GameManager : MonoBehaviour {
     public static GameManager Instance { get; private set; }
 
     private enum State {

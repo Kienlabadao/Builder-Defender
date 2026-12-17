@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class EnemyWaveManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class EnemyWaveManager : MonoBehaviour {
     public static EnemyWaveManager Instance { get; private set; }
 
     public event EventHandler OnWaveNumberChanged;
@@ -67,7 +69,8 @@ public class EnemyWaveManager : MonoBehaviour {
         spawnedEnemyList = new List<Enemy>();
 
         waveSpawningSOArray = waveSpawningListSO.waveSpawningSOArray;
-        lastDefinedWaveSpawningDataArray = waveSpawningSOArray[waveSpawningSOArray.Length - 1].waveSpawningDataArray;
+        lastDefinedWaveSpawningDataArray =
+            waveSpawningSOArray[^1].waveSpawningDataArray;
         SetSpawningPositionTransform();
     }
 
@@ -124,7 +127,7 @@ public class EnemyWaveManager : MonoBehaviour {
 
             foreach (WaveSpawningData waveSpawningData in lastDefinedWaveSpawningDataArray) {
                 if (extraWaveSpawnExtraAmountDictionary.TryGetValue(waveSpawningData.enemySO, out int spawnAmount)) {
-                    WaveSpawningData newWaveSpawningData = new WaveSpawningData(waveSpawningData);
+                    WaveSpawningData newWaveSpawningData = new(waveSpawningData);
                     newWaveSpawningData.spawnAmount += spawnAmount * extraWaveNumber;
 
                     currentWaveSpawningDataList.Add(newWaveSpawningData);

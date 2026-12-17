@@ -1,7 +1,9 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class GameInputManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class GameInputManager : MonoBehaviour {
     public static GameInputManager Instance { get; private set; }
 
     public event EventHandler OnInteractAction;

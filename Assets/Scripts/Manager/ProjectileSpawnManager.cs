@@ -1,6 +1,8 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class ProjectileSpawnManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class ProjectileSpawnManager : MonoBehaviour {
     public static ProjectileSpawnManager Instance { get; private set; }
 
     private const int PROJECTILE_POOL_INITIAL_SIZE = 20;

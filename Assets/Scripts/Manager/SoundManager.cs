@@ -1,7 +1,9 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-public class SoundManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class SoundManager : MonoBehaviour {
     public static SoundManager Instance { get; private set; }
 
     private const string PLAYER_PREFS_SOUND_EFFECTS_VOLUME = "SoundEffectsVolume";

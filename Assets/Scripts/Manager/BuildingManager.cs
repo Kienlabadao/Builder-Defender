@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class BuildingManager : MonoBehaviour {
+[AutoStaticsCleanup]
+public partial class BuildingManager : MonoBehaviour {
     public static BuildingManager Instance { get; private set; }
 
     public enum BuildingPlacementError {
