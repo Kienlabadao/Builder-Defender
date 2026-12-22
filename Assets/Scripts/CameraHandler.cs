@@ -58,7 +58,7 @@ public partial class CameraHandler : MonoBehaviour {
     private bool isWarpOrthographicSize = false;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError("There is more than one CameraHandler instance!");
         }
         Instance = this;
@@ -83,8 +83,6 @@ public partial class CameraHandler : MonoBehaviour {
 
         OnInitializeCompleted?.Invoke(this, EventArgs.Empty);
     }
-
-
 
     private void Update() {
         if (isWarpCamera) {
@@ -122,7 +120,7 @@ public partial class CameraHandler : MonoBehaviour {
         Vector3 moveDir = Vector3.ClampMagnitude(new Vector2(inputVector.x, inputVector.y), MOVEMENT_MAGNITUDE);
         Vector3 movePos = transform.position + (moveSpeed * Time.deltaTime * moveDir);
 
-        if (cameraBound != null) {
+        if (cameraBound) {
             Bounds bounds = cameraBound.bounds;
             float cameraHalfHeight = GetCameraHeight() / 2;
             float cameraHalfWidth = GetCameraWidth() / 2;
@@ -236,7 +234,7 @@ public partial class CameraHandler : MonoBehaviour {
     private Camera GetUnityCamera(CinemachineCamera cinemachineCamera) {
         CinemachineBrain cinemachineBrain = CinemachineCore.FindPotentialTargetBrain(cinemachineCamera);
 
-        if (cinemachineBrain != null) {
+        if (cinemachineBrain) {
             return cinemachineBrain.OutputCamera;
         } else {
             Debug.LogError($"No matching CinemachineBrain found for '{cinemachineCamera.Name}'. Ensure an active CinemachineBrain exists in the scene with a matching Channel/Layer mask.", cinemachineCamera);
@@ -296,6 +294,7 @@ public partial class CameraHandler : MonoBehaviour {
     public float GetCameraWidth() {
         return GetCameraHeight() * GetCameraAspectRatio();
     }
+
     public void ChangeScreenShakeIntensity(int newScreenShakeIntensity) {
         screenShakeIntensity = Mathf.Clamp(newScreenShakeIntensity, 0, MAX_SCREEN_SHAKE_INTENSITY);
 

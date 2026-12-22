@@ -57,7 +57,7 @@ public partial class BuildingManager : MonoBehaviour {
     }
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError("There is more than one BuildingManager instance!");
         }
         Instance = this;
@@ -88,7 +88,7 @@ public partial class BuildingManager : MonoBehaviour {
         GameInputManager.Instance.OnInteractAction -= GameInputManager_OnInteractAction;
         GameManager.Instance.OnStateChanged -= GameManager_OnStateChanged;
 
-        if (hqBuilding != null) {
+        if (hqBuilding) {
             hqBuilding.OnStateChanged -= HQBuilding_OnStateChanged;
             hqBuilding.OnBuildingDestroyed -= HQBuilding_OnBuildingDestroyed;
             hqBuilding.OnDamaged -= HQBuilding_OnDamaged;
@@ -101,7 +101,7 @@ public partial class BuildingManager : MonoBehaviour {
             isInteractInputRecieved = false;
 
             if (!EventSystem.current.IsPointerOverGameObject() &&
-                activeBuildingSO != null) {
+                activeBuildingSO) {
                 if (ResourceManager.Instance.CanAfford(activeBuildingSO.constructionResourceCostArray)) {
                     Vector3 mouseWorldPosition = UtilsClass.GetMouseWorldPosition();
 
@@ -315,7 +315,7 @@ public partial class BuildingManager : MonoBehaviour {
     }
 
     public void SetActiveBuildingSO(BuildingSO buildingSO) {
-        if (buildingSO != null && !buildingSO.canBePlaced) {
+        if (buildingSO && !buildingSO.canBePlaced) {
             Debug.LogWarning($"Building {buildingSO.name} aren't allowed to be placed!");
 
             return;
@@ -342,7 +342,7 @@ public partial class BuildingManager : MonoBehaviour {
     }
 
     public bool IsBuildModeActive() {
-        return activeBuildingSO != null;
+        return activeBuildingSO;
     }
 
     public bool IsEnforceHarvesterMustNearNodeRule() {
@@ -358,7 +358,7 @@ public partial class BuildingManager : MonoBehaviour {
     }
 
     public bool IsActiveBuildingHarvestable() {
-        return activeBuildingSO != null && activeBuildingSO.canGenerateResource;
+        return activeBuildingSO && activeBuildingSO.canGenerateResource;
     }
 
     public ResourceGeneratorData GetActiveBuildingResourceGeneratorData() {

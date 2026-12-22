@@ -30,7 +30,7 @@ public partial class SoundManager : MonoBehaviour {
     private PrefabPool<AudioSource> audioSourcePool;
 
     private void Awake() {
-        if (Instance != null) {
+        if (Instance) {
             Debug.LogError("There is more than one SoundManager instance!");
         }
         Instance = this;

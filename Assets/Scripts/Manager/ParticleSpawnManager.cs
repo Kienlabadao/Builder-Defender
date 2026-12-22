@@ -19,7 +19,7 @@ public partial class ParticleSpawnManager : MonoBehaviour {
     [SerializeField] private ParticleSystem hqBuildingDestroyedParticle;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError("There is more than one ParticleSpawnManager instance!");
         }
         Instance = this;

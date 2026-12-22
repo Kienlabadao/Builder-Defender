@@ -11,7 +11,7 @@ public partial class ProjectileSpawnManager : MonoBehaviour {
     private PrefabPool<Projectile> projectilePool;
 
     private void Awake() {
-        if (Instance != null) {
+        if (Instance) {
             Debug.LogError("There is more than one ProjectileSpawnManager instance!");
         }
         Instance = this;

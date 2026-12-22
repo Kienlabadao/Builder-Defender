@@ -85,7 +85,7 @@ public partial class Enemy : MonoBehaviour, IHasHealth, IDamageable, ITargetable
     }
 
     private void HandleMovement() {
-        if (targetTransform != null) {
+        if (targetTransform) {
             Vector3 moveDir = (targetTransform.position - transform.position).normalized;
 
             rigidbody2D.linearVelocity = GetMoveSpeed() * moveDir;
@@ -95,7 +95,7 @@ public partial class Enemy : MonoBehaviour, IHasHealth, IDamageable, ITargetable
     }
 
     private void HandleTargeting() {
-        if (targetingSystem.GetCurrentTarget() is Building building && building != null) {
+        if (targetingSystem.GetCurrentTarget() is Building building && building) {
             targetTransform = building.transform;
         } else {
             SetDefaultTarget();
@@ -105,7 +105,7 @@ public partial class Enemy : MonoBehaviour, IHasHealth, IDamageable, ITargetable
     private void SetDefaultTarget() {
         Building hqBuilding = BuildingManager.Instance.GetHQBuilding();
 
-        if (hqBuilding != null) {
+        if (hqBuilding) {
             targetTransform = hqBuilding.transform;
         }
     }

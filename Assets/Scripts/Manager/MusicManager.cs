@@ -22,7 +22,7 @@ public partial class MusicManager : MonoBehaviour {
     private bool wasPlaying = false;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError("There is more than one MusicManager instance!");
         }
         Instance = this;

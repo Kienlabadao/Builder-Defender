@@ -23,7 +23,7 @@ public partial class ResourceManager : MonoBehaviour {
     private Dictionary<ResourceSO, int> resourceAmountDictionary;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError("There is more than one ResourceManager instance!");
         }
         Instance = this;

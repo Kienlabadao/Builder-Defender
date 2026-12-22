@@ -15,7 +15,7 @@ public partial class SelectionManager : MonoBehaviour {
     private bool isSelectionEnabled;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError("There is more than one SelectionManager instance!");
         }
         Instance = this;
@@ -91,7 +91,7 @@ public partial class SelectionManager : MonoBehaviour {
                 selectionLayerMask
             );
 
-            if (collider2D != null) {
+            if (collider2D) {
                 SetHoveredObject(collider2D.GetComponentInParent<ISelectable>());
             } else {
                 SetHoveredObject(null);

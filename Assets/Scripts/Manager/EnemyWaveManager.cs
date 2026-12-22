@@ -55,7 +55,7 @@ public partial class EnemyWaveManager : MonoBehaviour {
     private float damageMultiplier;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError("There is more than one EnemyWaveManager instance!");
         }
         Instance = this;

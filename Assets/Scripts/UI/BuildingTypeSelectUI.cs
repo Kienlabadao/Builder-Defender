@@ -47,7 +47,7 @@ public class BuildingTypeSelectUI : MonoBehaviour {
             UpdateActiveBuildingTypeButton(buildingSO);
         });
 
-        if (buildingSO != null) {
+        if (buildingSO) {
             buildingTypeSelectSingleUI.SetBuildingSO(buildingSO);
             buildingTypeSelectSingleUI.SetOnMouseEnterAction(() => {
                 TooltipUI.Instance.ShowBuildingTypeSelectToolTip(
@@ -70,7 +70,7 @@ public class BuildingTypeSelectUI : MonoBehaviour {
             buildingTypeButtonDictionary[buildingSO].SetSelected(buildingSO == activeBuildingSO);
         }
 
-        arrowButton.GetComponent<BuildingTypeSelectButtonSingleUI>().SetSelected(activeBuildingSO == null);
+        arrowButton.GetComponent<BuildingTypeSelectButtonSingleUI>().SetSelected(!activeBuildingSO);
     }
 
     public void Hide() {

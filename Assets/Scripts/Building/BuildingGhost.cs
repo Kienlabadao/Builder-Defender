@@ -27,7 +27,7 @@ public partial class BuildingGhost : MonoBehaviour {
     private int nearbyResourceNodeAmount = 0;
 
     private void Awake() {
-        if (Instance != null && Instance != this) {
+        if (Instance && Instance != this) {
             Debug.LogError("There is more than one BuildingGhost instance!");
         }
         Instance = this;

@@ -16,7 +16,7 @@ public partial class EnemySpawnManager : MonoBehaviour {
     private Dictionary<EnemySO, EnemyPoolData> enemyPoolDataDictionary;
 
     private void Awake() {
-        if (Instance != null) {
+        if (Instance) {
             Debug.LogError("There is more than one EnemySpawnManager instance!");
         }
         Instance = this;

@@ -25,7 +25,7 @@ public class DefenseBuilding : MonoBehaviour, IRequiresTargetSystem {
         Enemy newTarget = targetingSystem.GetCurrentTarget() as Enemy;
 
         // 1. If there is no valid target, clear the reference and ID
-        if (newTarget == null || !newTarget.gameObject.activeInHierarchy) {
+        if (!newTarget || !newTarget.gameObject.activeInHierarchy) {
             targetEnemy = null;
             targetSpawnID = -1; // Assuming valid SpawnIDs are >= 0
             return;
@@ -40,7 +40,7 @@ public class DefenseBuilding : MonoBehaviour, IRequiresTargetSystem {
     }
 
     private bool IsTargetValid() {
-        return targetEnemy != null
+        return targetEnemy
             && targetEnemy.gameObject.activeInHierarchy
             && targetEnemy.GetSpawnID() == targetSpawnID
             && (targetEnemy.transform.position - transform.position).sqrMagnitude

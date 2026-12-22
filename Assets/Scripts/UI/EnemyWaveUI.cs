@@ -67,7 +67,7 @@ public class EnemyWaveUI : MonoBehaviour, IRequiresTargetSystem {
     }
 
     private void HandleEnemyClosestPositionIndicatorRectTransform() {
-        if (targetingSystem.GetCurrentTarget() is Enemy closestEnemy && closestEnemy != null) {
+        if (targetingSystem.GetCurrentTarget() is Enemy closestEnemy && closestEnemy) {
             Vector3 dirToClosestEnemy = (closestEnemy.transform.position - Camera.main.transform.position).normalized;
             float distanceToClosestEnemy = Vector3.Distance(closestEnemy.transform.position, Camera.main.transform.position);
 

@@ -47,7 +47,7 @@ public class TargetingSystem : MonoBehaviour {
     }
 
     private void LookForTarget() {
-        Vector3 searchPosition = targetSearchOrigin != null
+        Vector3 searchPosition = targetSearchOrigin
             ? targetSearchOrigin.position
             : transform.position;
 

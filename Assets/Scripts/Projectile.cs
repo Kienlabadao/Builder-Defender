@@ -40,7 +40,7 @@ public class Projectile : MonoBehaviour {
     private void HandleMovement() {
         Vector3 moveDir = transform.right;
 
-        if (targetEnemy != null &&
+        if (targetEnemy &&
             targetEnemy.gameObject.activeInHierarchy &&
             targetEnemy.GetSpawnID() == targetSpawnID
         ) {
